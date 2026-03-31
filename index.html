@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zalio — Community Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;1,6..96,400;1,6..96,600&family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Noir Studio — Black & Silver Classic Palette */
+  --aubergine: #1a1a1a;
+  --deep-plum: #0d0d0d;
+  --void: #080808;
+  --royal: #1c1c1c;
+  --rich: #242424;
+  /* Silver tones */
+  --pearl: #d8d8d8;
+  --pearl-soft: rgba(216,216,216,0.85);
+  --pearl-dim: rgba(200,200,200,0.45);
+  --pearl-ghost: rgba(180,180,180,0.15);
+  /* Silver as primary accent (replaces gold) */
+  --gold: #b0b8c1;
+  --gold-bright: #d0d8e0;
+  --gold-pale: rgba(176,184,193,0.18);
+  /* Muted rose for error/danger */
+  --rose: #a05060;
+  --rose-pale: rgba(160,80,96,0.15);
+  /* Muted green for success */
+  --green: #5a8a72;
+  --green-pale: rgba(90,138,114,0.15);
+  /* Glass layers on pure black */
+  --glass: rgba(255,255,255,0.03);
+  --glass-mid: rgba(255,255,255,0.055);
+  --glass-high: rgba(255,255,255,0.09);
+  --border: rgba(200,200,200,0.07);
+  --border-gold: rgba(176,184,193,0.28);
+  --border-rose: rgba(160,80,96,0.28);
+  --border-green: rgba(90,138,114,0.28);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--void);
+  color: var(--pearl);
+  overflow-x: hidden;
+  padding-bottom: 70px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ====== BACKGROUND ====== */
+#star-canvas { position:fixed; inset:0; pointer-events:none; z-index:0; }
+.atmosphere { position:fixed; inset:0; pointer-events:none; z-index:1; }
+.atm-blob { position:absolute; border-radius:50%; filter:blur(90px); }
+.atm-1 { width:110vw; height:110vw; top:-35%; left:-25%; background:radial-gradient(circle, rgba(60,60,65,0.3) 0%, rgba(30,30,30,0.12) 50%, transparent 100%); animation:drift1 22s ease-in-out infinite alternate; }
+.atm-2 { width:85vw; height:85vw; bottom:-25%; right:-25%; background:radial-gradient(circle, rgba(176,184,193,0.06) 0%, rgba(120,120,130,0.03) 50%, transparent 100%); animation:drift2 28s ease-in-out infinite alternate; }
+.atm-3 { width:60vw; height:60vw; top:30%; left:20%; background:radial-gradient(circle, rgba(150,155,165,0.04) 0%, transparent 70%); animation:drift3 35s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(12vw, 8vh) scale(1.05); } }
+@keyframes drift2 { to { transform: translate(-8vw, -12vh) scale(0.95); } }
+@keyframes drift3 { to { transform: translate(-15vw, 10vh); } }
+
+/* ====== AUTH SCREENS ====== */
+.auth-screen {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-start; padding: 40px 24px 40px;
+  background: var(--void);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transition: opacity 0.5s var(--ease-smooth), transform 0.5s var(--ease-smooth);
+}
+
+.auth-screen::-webkit-scrollbar { display: none; }
+
+/* Center content when it fits, scroll when it doesn't */
+.auth-screen > * { flex-shrink: 0; }
+
+/* Welcome screen stays centered */
+#welcome-screen, #role-select, #login-screen, #pastor-approved, #member-step4, #org-approved {
+  justify-content: center;
+}
+
+/* ====== METALLIC SILVER ENHANCEMENTS ====== */
+/* Silver metallic gradient for primary buttons */
+.btn-primary {
+  background: linear-gradient(135deg, #6e7880 0%, #a8b4bc 25%, #d0d8e0 50%, #a8b4bc 75%, #6e7880 100%) !important;
+  background-size: 200% 200% !important;
+  animation: metalShimmer 4s ease-in-out infinite !important;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.15) inset, 0 -1px 0 rgba(0,0,0,0.3) inset !important;
+  border: 1px solid rgba(200,210,220,0.3) !important;
+  color: #0d0d0d !important;
+  font-weight: 600 !important;
+}
+
+@keyframes metalShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.btn-primary:active {
+  box-shadow: 0 2px 10px rgba(0,0,0,0.5), 0 1px 0 rgba(0,0,0,0.2) inset !important;
+  transform: scale(0.97) !important;
+}
+
+/* Metallic FAB */
+.fab {
+  background: linear-gradient(135deg, #6e7880 0%, #b0bcc4 40%, #d8e0e8 60%, #9aa4ae 100%) !important;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.5), 0 1px 0 rgba(255,255,255,0.2) inset !important;
+  border: 1px solid rgba(200,215,225,0.25) !important;
+}
+
+/* Silver metallic effect on cards hover */
+.auth-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.02) 100%);
+  border: 1px solid rgba(180,190,200,0.15) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 1px 0 rgba(200,210,220,0.06) inset;
+}
+
+/* Metallic step dots */
+.step-dot.active {
+  background: linear-gradient(135deg, #9aa4ae, #d0d8e0) !important;
+  border-color: #b8c4cc !important;
+  box-shadow: 0 0 6px rgba(180,195,210,0.5) !important;
+}
+
+/* Silver glow on inputs focus */
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: rgba(180,195,210,0.5) !important;
+  box-shadow: 0 0 0 2px rgba(160,180,200,0.1) !important;
+  background: rgba(255,255,255,0.05) !important;
+}
+
+/* Metallic nav active state */
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(160,175,190,0.08), rgba(120,135,150,0.04)) !important;
+  box-shadow: 0 0 12px rgba(160,180,200,0.1) inset !important;
+}
+
+/* Metallic role cards */
+.role-card:active {
+  background: linear-gradient(135deg, rgba(160,175,190,0.08), rgba(100,115,130,0.04)) !important;
+}
+
+/* Silver shimmer on event cards top border */
+.event-card::after {
+  background: linear-gradient(180deg, rgba(180,195,210,0.4), transparent) !important;
+}
+
+/* Metallic unread badge */
+.unread-badge {
+  background: linear-gradient(135deg, #8a9499, #c0ccD4) !important;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4) !important;
+}
+
+.auth-screen.hidden { display: none; }
+.auth-screen.fade-out { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+
+/* ====== ZALIO LOGO SVG ====== */
+.zalio-logo-svg {
+  width: 160px;
+  height: 80px;
+  margin-bottom: 10px;
+}
+
+.zalio-logo-sm {
+  width: 100px;
+  height: 50px;
+}
+
+.auth-tagline {
+  font-family: 'Jost', sans-serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--pearl-dim);
+  text-transform: uppercase;
+  margin-bottom: 44px;
+  animation: fadeUp 0.8s var(--ease-smooth) 0.3s both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.auth-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 30px 26px;
+  width: 100%; max-width: 400px;
+  backdrop-filter: blur(20px);
+  animation: fadeUp 0.6s var(--ease-smooth) 0.15s both;
+}
+
+.auth-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 26px; font-weight: 500;
+  color: var(--pearl); margin-bottom: 6px;
+}
+
+.auth-subtitle {
+  font-family: 'Jost', sans-serif;
+  font-size: 13px; color: var(--pearl-dim);
+  margin-bottom: 26px; line-height: 1.6;
+}
+
+.step-dots { display:flex; gap:7px; margin-bottom:22px; }
+.step-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--glass-mid); border: 1px solid var(--border);
+  transition: all 0.4s var(--ease-spring);
+}
+.step-dot.active { background: var(--gold); border-color: var(--gold); transform: scale(1.2); }
+.step-dot.done { background: var(--green); border-color: var(--green); }
+
+/* ====== TOP HEADER ====== */
+.top-header {
+  position: fixed; top:0; left:0; right:0; z-index:900;
+  background: rgba(12,6,24,0.88);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  transition: all 0.3s;
+}
+
+.header-content { display:flex; align-items:center; justify-content:space-between; }
+
+.app-title-header {
+  display: flex;
+  align-items: center;
+}
+
+.header-logo { width: 80px; height: 38px; }
+
+.header-actions { display:flex; gap:10px; align-items:center; }
+
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--glass); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.icon-btn::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle at center, rgba(201,168,76,0.3), transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.icon-btn:active { transform: scale(0.88); background: var(--glass-mid); }
+.icon-btn:active::after { opacity: 1; }
+
+.notif-badge {
+  position: absolute; top: -2px; right: -2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--rose); font-size: 9px; color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600; border: 1.5px solid var(--void);
+  animation: pulse-badge 2s ease-in-out infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* ====== PAGES ====== */
+.page {
+  display: none; padding: 68px 20px 20px;
+  position: relative; z-index: 10; min-height: 100vh;
+}
+
+.page.active { display: block; animation: pageSlideIn 0.45s var(--ease-smooth); }
+
+@keyframes pageSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== HOME ====== */
+.wisdom-ticker {
+  background: var(--glass);
+  border: 1px solid var(--border-gold);
+  border-radius: 12px; padding: 18px;
+  margin-bottom: 22px;
+  position: relative; overflow: hidden;
+}
+
+.wisdom-ticker::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: shimmer-line 3s ease-in-out infinite;
+}
+
+@keyframes shimmer-line {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
+}
+
+.ticker-label { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.ticker-text { font-family: 'Bodoni Moda', serif; font-size: 16px; font-style: italic; color: var(--pearl); line-height: 1.7; }
+.ticker-author { font-size: 11px; color: var(--pearl-dim); margin-top: 10px; }
+
+/* ====== QUICK ACTIONS ====== */
+.quick-actions {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 10px; margin-bottom: 26px;
+}
+
+.quick-action {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 16px 8px;
+  text-align: center; cursor: pointer;
+  transition: all 0.35s var(--ease-smooth);
+  position: relative; overflow: hidden;
+}
+
+.quick-action::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: 14px;
+  background: linear-gradient(135deg, var(--gold-pale), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.quick-action:active { transform: scale(0.93); background: var(--glass-mid); }
+.quick-action:active::before { opacity: 1; }
+
+.quick-action-icon {
+  width: 36px; height: 36px;
+  margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.quick-action-label {
+  font-size: 10px; color: var(--pearl-dim);
+  letter-spacing: 0.5px; font-family: 'Jost', sans-serif;
+}
+
+/* ====== SECTION HEADERS ====== */
+.section-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin: 26px 0 16px;
+}
+
+.section-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 22px; font-weight: 500; color: var(--pearl);
+}
+
+.view-all {
+  font-size: 11px; color: var(--gold);
+  letter-spacing: 1.5px; cursor: pointer;
+  text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+
+.view-all:active { opacity: 0.6; }
+
+/* ====== EVENT CARDS ====== */
+.event-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; margin-bottom: 13px;
+  cursor: pointer;
+  transition: all 0.35s var(--ease-smooth);
+  position: relative; overflow: hidden;
+}
+
+.event-card::after {
+  content: '';
+  position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, var(--gold), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.event-card:active { transform: scale(0.985); background: var(--glass-mid); }
+.event-card:active::after { opacity: 1; }
+
+.event-title { font-family: 'Bodoni Moda', serif; font-size: 18px; font-weight: 500; color: var(--pearl); margin-bottom: 9px; }
+.event-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--pearl-dim); margin-bottom: 9px; }
+.event-meta span { display: flex; align-items: center; gap: 5px; }
+
+.event-type {
+  display: inline-block; padding: 4px 10px;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  border-radius: 4px; font-size: 9px; letter-spacing: 1.5px;
+  color: var(--gold); text-transform: uppercase;
+  font-family: 'Jost', sans-serif;
+}
+
+.event-type.training { background: var(--green-pale); border-color: var(--border-green); color: var(--green); }
+.event-type.job { background: rgba(100,150,255,0.12); border-color: rgba(100,150,255,0.28); color: #8aa4ff; }
+.event-type.prayer { background: var(--rose-pale); border-color: var(--border-rose); color: var(--rose); }
+
+/* ====== SEARCH + FILTER ====== */
+.search-bar {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 16px; width: 100%; margin-bottom: 16px;
+  font-family: 'Jost', sans-serif; font-size: 14px; color: var(--pearl); outline: none;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+.search-bar:focus { border-color: var(--border-gold); background: var(--glass-mid); }
+.search-bar::placeholder { color: var(--pearl-dim); }
+
+.filter-chips {
+  display: flex; gap: 8px; overflow-x: auto; margin-bottom: 22px;
+  padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+
+.filter-chip {
+  flex-shrink: 0; padding: 8px 16px;
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 20px; font-size: 12px; color: var(--pearl-dim);
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+  white-space: nowrap; font-family: 'Jost', sans-serif;
+}
+
+.filter-chip.active {
+  background: var(--gold-pale); border-color: var(--border-gold); color: var(--gold);
+  transform: scale(1.04);
+}
+
+/* ====== FAB ====== */
+.fab {
+  position: fixed; bottom: 90px; right: 20px;
+  width: 54px; height: 54px; border-radius: 50%;
+  background: linear-gradient(135deg, #9aa4ae 0%, #c8d0d8 100%);
+  border: none; box-shadow: 0 8px 28px rgba(201,168,76,0.35);
+  color: var(--void); cursor: pointer; z-index: 800;
+  transition: all 0.3s var(--ease-spring);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.fab:active { transform: scale(0.88); }
+.fab svg { pointer-events: none; }
+
+/* ====== WALL POSTS ====== */
+.wall-post {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; margin-bottom: 13px;
+  transition: all 0.3s;
+}
+
+.wall-post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 13px; }
+
+.post-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.post-author-info { flex: 1; }
+.post-author-name { font-size: 14px; color: var(--pearl); font-weight: 500; }
+.post-author-meta { font-size: 11px; color: var(--pearl-dim); }
+
+.post-type-badge {
+  padding: 3px 8px; border-radius: 4px; font-size: 9px;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  font-family: 'Jost', sans-serif;
+}
+
+.post-type-prayer { background: var(--rose-pale); color: var(--rose); border: 1px solid var(--border-rose); }
+.post-type-testimony { background: var(--gold-pale); color: var(--gold); border: 1px solid var(--border-gold); }
+.post-type-wisdom { background: var(--glass-mid); color: var(--pearl-dim); border: 1px solid var(--border); }
+.post-type-request { background: rgba(100,150,255,0.12); color: #8aa4ff; border: 1px solid rgba(100,150,255,0.28); }
+
+.post-text {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 16px; font-style: italic; color: var(--pearl);
+  line-height: 1.75; margin-bottom: 13px;
+}
+
+.post-actions { display: flex; gap: 18px; }
+.post-action {
+  font-size: 12px; color: var(--pearl-dim); cursor: pointer;
+  display: flex; align-items: center; gap: 5px;
+  transition: color 0.3s; font-family: 'Jost', sans-serif;
+}
+
+.post-action:active { color: var(--gold); }
+
+/* ====== CHAT ====== */
+.chat-list-item {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 15px 16px; margin-bottom: 10px;
+  cursor: pointer; display: flex; align-items: center; gap: 12px;
+  transition: all 0.3s var(--ease-smooth);
+}
+
+.chat-list-item:active { background: var(--glass-mid); transform: scale(0.99); }
+
+.chat-avatar {
+  width: 46px; height: 46px; border-radius: 50%;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; position: relative;
+}
+
+.online-dot {
+  position: absolute; bottom: 0; right: 0;
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--green); border: 2px solid var(--void);
+}
+
+.chat-info { flex: 1; min-width: 0; }
+.chat-name { font-size: 14px; color: var(--pearl); font-weight: 500; margin-bottom: 3px; }
+.chat-preview { font-size: 12px; color: var(--pearl-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-meta { text-align: right; }
+.chat-time { font-size: 11px; color: var(--pearl-dim); margin-bottom: 5px; }
+
+.unread-badge {
+  background: var(--gold); color: var(--void);
+  width: 18px; height: 18px; border-radius: 50%;
+  font-size: 10px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  margin-left: auto;
+}
+
+.chat-messages {
+  padding: 10px 0; display: flex;
+  flex-direction: column; gap: 12px;
+}
+
+.msg-bubble {
+  max-width: 80%; padding: 11px 15px;
+  border-radius: 14px; font-size: 13px; line-height: 1.55;
+  animation: msgIn 0.3s var(--ease-spring);
+}
+
+@keyframes msgIn {
+  from { opacity: 0; transform: scale(0.92) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.msg-bubble.received {
+  background: var(--glass-mid); border: 1px solid var(--border);
+  color: var(--pearl); border-bottom-left-radius: 4px;
+}
+
+.msg-bubble.sent {
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  color: var(--pearl); border-bottom-right-radius: 4px;
+}
+
+.msg-time { font-size: 10px; color: var(--pearl-dim); margin-top: 4px; }
+
+.chat-input-bar {
+  position: fixed; bottom: 70px; left: 0; right: 0;
+  z-index: 800; background: rgba(12,6,24,0.95);
+  backdrop-filter: blur(24px); border-top: 1px solid var(--border);
+  padding: 10px 16px; display: flex; gap: 10px; align-items: center;
+}
+
+.chat-input {
+  flex: 1; background: var(--glass); border: 1px solid var(--border);
+  border-radius: 22px; padding: 11px 18px;
+  font-family: 'Jost', sans-serif; font-size: 14px; color: var(--pearl); outline: none;
+  transition: border-color 0.3s;
+}
+
+.chat-input:focus { border-color: var(--border-gold); }
+
+.chat-send-btn {
+  width: 42px; height: 42px; border-radius: 50%;
+  background: linear-gradient(135deg, #9aa4ae, #c8d0d8);
+  border: none; color: var(--void); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s var(--ease-spring);
+}
+
+.chat-send-btn:active { transform: scale(0.88); }
+
+/* ====== RESOURCES ====== */
+.resource-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; margin-bottom: 13px;
+  cursor: pointer; transition: all 0.3s var(--ease-smooth);
+}
+
+.resource-card:active { background: var(--glass-mid); transform: scale(0.99); }
+
+.resource-card-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 11px; }
+
+.resource-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.resource-icon.job { background: rgba(100,150,255,0.12); border-color: rgba(100,150,255,0.28); }
+.resource-icon.scholarship { background: var(--rose-pale); border-color: var(--border-rose); }
+.resource-icon.training { background: var(--green-pale); border-color: var(--border-green); }
+
+.resource-info { flex: 1; }
+.resource-title { font-size: 15px; color: var(--pearl); font-weight: 500; margin-bottom: 3px; }
+.resource-org { font-size: 12px; color: var(--gold); margin-bottom: 4px; }
+.resource-meta { font-size: 11px; color: var(--pearl-dim); }
+
+.resource-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.resource-tag {
+  padding: 3px 9px; border-radius: 4px; font-size: 10px;
+  background: var(--glass); border: 1px solid var(--border); color: var(--pearl-dim);
+  font-family: 'Jost', sans-serif;
+}
+
+/* ====== TRUST ====== */
+.trust-score {
+  background: linear-gradient(135deg, #141414 0%, #1e1e1e 100%);
+  border: 1px solid var(--border-gold); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px; text-align: center;
+  position: relative; overflow: hidden;
+}
+
+.trust-score::before {
+  content: '';
+  position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(201,168,76,0.08), transparent 60%);
+  animation: rotateGlow 8s linear infinite;
+}
+
+@keyframes rotateGlow {
+  to { transform: rotate(360deg); }
+}
+
+.score-value {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 52px; font-weight: 600; color: var(--gold-bright); margin-bottom: 8px;
+  position: relative;
+}
+
+.score-label { font-size: 11px; letter-spacing: 2.5px; color: var(--pearl-dim); text-transform: uppercase; font-family: 'Jost', sans-serif; }
+
+.trust-level {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 22px;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  font-size: 11px; color: var(--gold); margin-top: 14px;
+  letter-spacing: 1.5px; font-family: 'Jost', sans-serif;
+  position: relative;
+}
+
+.trust-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 26px; }
+
+.stat-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; text-align: center;
+  transition: all 0.3s;
+}
+
+.stat-value {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 30px; font-weight: 600; color: var(--pearl); margin-bottom: 5px;
+}
+
+.stat-label { font-size: 10px; color: var(--pearl-dim); letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Jost', sans-serif; }
+
+.leaderboard-item {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 15px 17px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+  transition: all 0.3s;
+}
+
+.rank {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 22px; font-weight: 600; color: var(--gold); min-width: 30px;
+}
+
+.leader-info { flex: 1; }
+.leader-name { font-size: 15px; color: var(--pearl); margin-bottom: 4px; }
+.leader-role { font-size: 11px; color: var(--pearl-dim); }
+.leader-score { font-size: 14px; font-weight: 600; color: var(--gold); }
+
+/* ====== PROFILE ====== */
+.profile-header {
+  background: linear-gradient(135deg, #111111 0%, #1a1a1a 100%);
+  border: 1px solid var(--border-gold); border-radius: 16px;
+  padding: 28px; margin-bottom: 24px; text-align: center;
+  position: relative; overflow: hidden;
+}
+
+.profile-avatar {
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--gold-pale); border: 2px solid var(--gold);
+  margin: 0 auto 16px; display: flex; align-items: center;
+  justify-content: center; position: relative; z-index: 1;
+}
+
+.profile-name {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 26px; font-weight: 600; color: var(--pearl); margin-bottom: 5px;
+}
+
+.profile-role { font-size: 11px; color: var(--pearl-dim); letter-spacing: 1.5px; text-transform: uppercase; font-family: 'Jost', sans-serif; }
+
+.verification-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 22px; margin-top: 12px;
+  font-size: 11px; letter-spacing: 1.5px; font-family: 'Jost', sans-serif;
+}
+
+.status-verified { background: var(--green-pale); border: 1px solid var(--border-green); color: var(--green); }
+.status-pending { background: var(--gold-pale); border: 1px solid var(--border-gold); color: var(--gold); }
+
+.profile-menu {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden; margin-bottom: 16px;
+}
+
+.menu-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 18px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.25s;
+}
+
+.menu-item:last-child { border-bottom: none; }
+.menu-item:active { background: var(--glass-mid); }
+
+.menu-left { display: flex; align-items: center; gap: 14px; }
+.menu-icon { font-size: 16px; width: 24px; text-align: center; }
+.menu-label { font-size: 14px; color: var(--pearl); font-family: 'Jost', sans-serif; }
+.menu-arrow { font-size: 16px; color: var(--pearl-dim); }
+
+/* ====== BOTTOM NAV ====== */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 900;
+  background: rgba(12,6,24,0.97); backdrop-filter: blur(24px);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px 14px;
+  display: flex; justify-content: space-around; align-items: center;
+}
+
+.nav-item {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 5px; cursor: pointer; padding: 7px 12px;
+  border-radius: 12px; transition: all 0.35s var(--ease-smooth);
+  position: relative;
+}
+
+.nav-item.active { background: var(--glass-mid); }
+
+.nav-icon {
+  width: 24px; height: 24px;
+  transition: all 0.35s var(--ease-smooth);
+  display: flex; align-items: center; justify-content: center;
+}
+
+.nav-item.active .nav-icon svg path,
+.nav-item.active .nav-icon svg circle,
+.nav-item.active .nav-icon svg rect,
+.nav-item.active .nav-icon svg line,
+.nav-item.active .nav-icon svg polyline { stroke: var(--gold) !important; }
+
+.nav-item.active .nav-icon svg .fill-target { fill: var(--gold) !important; }
+
+.nav-label { font-size: 9px; color: var(--pearl-dim); letter-spacing: 1px; font-family: 'Jost', sans-serif; transition: all 0.3s; }
+.nav-item.active .nav-label { color: var(--gold); }
+
+/* ====== MODAL ====== */
+.modal {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(12,6,24,0.88); backdrop-filter: blur(12px);
+  display: none; align-items: flex-end;
+  transition: opacity 0.3s;
+}
+
+.modal.active { display: flex; }
+
+.modal-content {
+  background: rgba(10,10,10,0.98);
+  border: 1px solid var(--border);
+  border-radius: 22px 22px 0 0;
+  width: 100%; max-height: 90vh; overflow-y: auto;
+  padding: 24px 22px 30px;
+  animation: slideUp 0.38s var(--ease-smooth);
+  backdrop-filter: blur(30px);
+}
+
+.modal-content::-webkit-scrollbar { display: none; }
+
+@keyframes slideUp {
+  from { transform: translateY(100%); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--border); margin: 0 auto 20px;
+}
+
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 22px;
+}
+
+.modal-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 24px; font-weight: 500; color: var(--pearl);
+}
+
+/* ====== FORMS ====== */
+.form-group { margin-bottom: 16px; }
+
+.form-label {
+  display: block; font-size: 11px; letter-spacing: 1.5px;
+  color: var(--pearl-dim); margin-bottom: 8px; text-transform: uppercase;
+  font-family: 'Jost', sans-serif;
+}
+
+.form-input, .form-textarea, .form-select {
+  width: 100%; background: var(--glass);
+  border: 1px solid var(--border); border-radius: 10px;
+  padding: 13px 16px; font-family: 'Jost', sans-serif;
+  font-size: 14px; color: var(--pearl); outline: none;
+  transition: border-color 0.3s, background 0.3s;
+  -webkit-appearance: none;
+}
+
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--border-gold);
+  background: var(--glass-mid);
+}
+
+.form-select option { background: #1a0f35; color: var(--pearl); }
+.form-textarea { min-height: 100px; resize: vertical; line-height: 1.6; }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--pearl-dim); }
+
+/* ====== ANIMATED BUTTONS ====== */
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, #9aa4ae 0%, #c8d0d8 100%);
+  border: none; border-radius: 12px; padding: 15px;
+  font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500;
+  letter-spacing: 2.5px; text-transform: uppercase; color: var(--void);
+  cursor: pointer;
+  transition: all 0.35s var(--ease-spring);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:active::after { opacity: 1; }
+
+.btn-secondary {
+  width: 100%; background: transparent;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+  font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 500;
+  letter-spacing: 2.5px; text-transform: uppercase; color: var(--pearl-dim);
+  cursor: pointer; margin-top: 10px;
+  transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+
+.btn-secondary:active { background: var(--glass); color: var(--pearl); }
+
+.btn-outline {
+  flex: 1; background: transparent;
+  border: 1px solid var(--border-gold); border-radius: 10px; padding: 13px;
+  font-family: 'Jost', sans-serif; font-size: 11px; font-weight: 500;
+  letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold);
+  cursor: pointer; transition: all 0.3s;
+}
+
+.btn-outline:active { background: var(--gold-pale); }
+
+/* ====== DETAIL PAGE ====== */
+.detail-header { margin-bottom: 22px; }
+
+.detail-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 28px; font-weight: 500; color: var(--pearl); margin-bottom: 16px; line-height: 1.3;
+}
+
+.detail-meta { display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--pearl-dim); }
+.detail-meta-item { display: flex; align-items: center; gap: 10px; }
+
+.detail-body {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px; margin-top: 22px;
+}
+
+.detail-section-title {
+  font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 14px; font-family: 'Jost', sans-serif;
+}
+
+.detail-text { font-size: 14px; line-height: 1.75; color: var(--pearl-dim); }
+
+.btn-group { display: flex; gap: 12px; margin-top: 22px; }
+
+.rsvp-count {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--pearl-dim); margin-top: 14px;
+}
+
+.attendee-bubbles { display: flex; }
+.attendee-bubble {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--gold-pale); border: 2px solid var(--void);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; margin-left: -7px;
+}
+
+.attendee-bubble:first-child { margin-left: 0; }
+
+/* ====== ADMIN ====== */
+.admin-stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 24px; }
+
+.admin-stat {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 17px;
+}
+
+.admin-stat-value {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 34px; font-weight: 600; color: var(--gold); margin-bottom: 4px;
+}
+
+.admin-stat-label { font-size: 10px; color: var(--pearl-dim); letter-spacing: 1.5px; font-family: 'Jost', sans-serif; }
+.admin-stat-change { font-size: 11px; color: var(--green); margin-top: 4px; }
+
+.admin-tabs {
+  display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px;
+  padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.admin-tabs::-webkit-scrollbar { display: none; }
+
+.admin-tab {
+  flex-shrink: 0; padding: 10px 20px;
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 10px; font-size: 12px; color: var(--pearl-dim);
+  cursor: pointer; transition: all 0.3s; white-space: nowrap;
+  font-family: 'Jost', sans-serif;
+}
+
+.admin-tab.active { background: var(--gold-pale); border-color: var(--border-gold); color: var(--gold); }
+
+.admin-card {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 17px; margin-bottom: 12px;
+}
+
+.admin-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.admin-card-title { font-size: 15px; font-weight: 500; color: var(--pearl); font-family: 'Jost', sans-serif; }
+
+.badge {
+  padding: 4px 10px; background: var(--glass); border: 1px solid var(--border);
+  border-radius: 4px; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  font-family: 'Jost', sans-serif;
+}
+
+.badge-verified { background: var(--gold-pale); border-color: var(--border-gold); color: var(--gold); }
+.badge-pending { background: rgba(255,200,50,0.12); border-color: rgba(255,200,50,0.28); color: #ffc832; }
+.badge-danger { background: var(--rose-pale); border-color: var(--border-rose); color: var(--rose); }
+.badge-green { background: var(--green-pale); border-color: var(--border-green); color: var(--green); }
+
+.admin-card-body { font-size: 13px; color: var(--pearl-dim); line-height: 1.65; font-family: 'Jost', sans-serif; }
+
+.btn-group-sm { display: flex; gap: 8px; margin-top: 12px; }
+
+.btn-sm {
+  flex: 1; padding: 9px 16px;
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 8px; font-size: 11px; font-weight: 500;
+  letter-spacing: 1.5px; color: var(--pearl-dim); cursor: pointer;
+  transition: all 0.3s; font-family: 'Jost', sans-serif;
+}
+
+.btn-sm:active { background: var(--glass-mid); }
+.btn-sm.success { border-color: var(--border-gold); color: var(--gold); }
+.btn-sm.danger { border-color: var(--border-rose); color: var(--rose); }
+.btn-sm.info { border-color: rgba(100,150,255,0.28); color: #8aa4ff; }
+
+/* ====== NOTIFICATIONS ====== */
+.notif-item {
+  display: flex; gap: 12px; padding: 15px;
+  border-bottom: 1px solid var(--border); cursor: pointer;
+  transition: background 0.25s;
+}
+
+.notif-item:active { background: var(--glass); }
+.notif-item.unread { background: rgba(201,168,76,0.04); }
+.notif-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; margin-top: 6px; }
+.notif-dot.read { background: transparent; border: 1px solid var(--border); }
+.notif-text { font-size: 13px; color: var(--pearl); line-height: 1.55; flex: 1; font-family: 'Jost', sans-serif; }
+.notif-time { font-size: 11px; color: var(--pearl-dim); margin-top: 5px; }
+
+/* ====== TOAST ====== */
+.toast {
+  position: fixed; bottom: 92px; left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(14,14,14,0.97); border: 1px solid var(--border-gold);
+  border-radius: 10px; padding: 12px 22px; font-size: 13px; color: var(--pearl);
+  z-index: 5000; opacity: 0;
+  transition: all 0.35s var(--ease-spring); white-space: nowrap;
+  font-family: 'Jost', sans-serif; backdrop-filter: blur(20px);
+}
+
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ====== VERIFICATION PROGRESS ====== */
+.verification-progress {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 12px; padding: 18px; margin-bottom: 16px;
+}
+
+.progress-title { font-size: 11px; color: var(--pearl-dim); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 14px; font-family: 'Jost', sans-serif; }
+
+.progress-steps { display: flex; flex-direction: column; gap: 11px; }
+
+.progress-step { display: flex; align-items: center; gap: 11px; }
+
+.step-icon {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 13px;
+}
+
+.step-done { background: var(--green-pale); border: 1px solid var(--border-green); }
+.step-active { background: var(--gold-pale); border: 1px solid var(--border-gold); }
+.step-pending { background: var(--glass); border: 1px solid var(--border); }
+.step-text { font-size: 13px; color: var(--pearl); font-family: 'Jost', sans-serif; }
+.step-text.pending { color: var(--pearl-dim); }
+
+/* ====== HELPERS ====== */
+.divider { height: 1px; background: var(--border); margin: 22px 0; }
+.text-gold { color: var(--gold); }
+.text-rose { color: var(--rose); }
+.text-green { color: var(--green); }
+.text-dim { color: var(--pearl-dim); }
+
+.info-banner {
+  background: var(--glass); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px 16px; margin-bottom: 16px;
+  display: flex; align-items: flex-start; gap: 10px; font-size: 13px;
+  color: var(--pearl-dim); line-height: 1.55; font-family: 'Jost', sans-serif;
+}
+
+.section-tabs {
+  display: flex; gap: 0; margin-bottom: 22px;
+  background: var(--glass); border: 1px solid var(--border); border-radius: 12px;
+  overflow: hidden;
+}
+
+.section-tab {
+  flex: 1; padding: 11px; text-align: center;
+  font-size: 11px; letter-spacing: 1.5px; color: var(--pearl-dim);
+  cursor: pointer; transition: all 0.3s; border-right: 1px solid var(--border);
+  font-family: 'Jost', sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.section-tab:last-child { border-right: none; }
+.section-tab.active { background: var(--gold-pale); color: var(--gold); }
+
+/* ====== BACK BUTTON ====== */
+.back-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: transparent; border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 14px;
+  font-family: 'Jost', sans-serif; font-size: 11px;
+  font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--pearl-dim); cursor: pointer;
+  margin-bottom: 20px;
+  transition: all 0.25s var(--ease-smooth);
+}
+
+.back-btn:active {
+  background: var(--glass-mid);
+  color: var(--gold);
+  border-color: var(--border-gold);
+  transform: scale(0.97);
+}
+
+.back-btn svg { transition: transform 0.2s var(--ease-smooth); }
+.back-btn:active svg { transform: translateX(-3px); }
+
+.anim-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* ====== ROLE SELECTION ====== */
+.role-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  cursor: pointer;
+  transition: all 0.3s var(--ease-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.role-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, var(--gold-pale), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+
+.role-card:active { transform: scale(0.98); background: var(--glass-mid); }
+.role-card:active::before { opacity: 1; }
+
+.role-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: var(--gold-pale); border: 1px solid var(--border-gold);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.role-info { flex: 1; }
+
+.role-title {
+  font-family: 'Bodoni Moda', serif;
+  font-size: 16px; font-weight: 500;
+  color: var(--pearl); margin-bottom: 4px;
+}
+
+.role-desc {
+  font-size: 11px; color: var(--pearl-dim);
+  line-height: 1.55; font-family: 'Jost', sans-serif;
+}
+
+/* Role pills */
+.role-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px; border-radius: 6px;
+  font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+  font-family: 'Jost', sans-serif; font-weight: 500;
+}
+
+.member-pill {
+  background: var(--gold-pale); border: 1px solid var(--border-gold); color: var(--gold);
+}
+
+.pastor-pill {
+  background: var(--green-pale); border: 1px solid var(--border-green); color: var(--green);
+}
+
+.org-pill {
+  background: rgba(100,130,200,0.12); border: 1px solid rgba(100,130,200,0.28); color: #8aa4ff;
+}
+
+/* Welcome screen cross removed — using logo only */
+</style>
+</head>
+<body>
+
+<!-- Background -->
+<canvas id="star-canvas"></canvas>
+<div class="atmosphere">
+  <div class="atm-blob atm-1"></div>
+  <div class="atm-blob atm-2"></div>
+  <div class="atm-blob atm-3"></div>
+</div>
+
+<!-- ==================== AUTH SCREENS ==================== -->
+
+<!-- Welcome Screen -->
+<div id="welcome-screen" class="auth-screen">
+  <!-- ZALIO LOGO SVG -->
+  <svg class="zalio-logo-svg" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#c8d0d8"/>
+        <stop offset="50%" style="stop-color:#9aa4ae"/>
+        <stop offset="100%" style="stop-color:#606870"/>
+      </linearGradient>
+      <linearGradient id="nodeGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#c8d0d8;stop-opacity:0.9"/>
+        <stop offset="100%" style="stop-color:#9aa4ae;stop-opacity:0.4"/>
+      </linearGradient>
+      <!-- Network constellation mark -->
+      <!-- Nodes -->
+      <!-- Center hub -->
+    </defs>
+    <!-- Network constellation emblem (left of text) -->
+    <g transform="translate(6, 12)">
+      <!-- Connection lines -->
+      <line x1="28" y1="28" x2="14" y2="14" stroke="url(#logoGold)" stroke-width="1" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="2.5s" repeatCount="indefinite"/>
+      </line>
+      <line x1="28" y1="28" x2="42" y2="14" stroke="url(#logoGold)" stroke-width="1" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="3s" begin="0.4s" repeatCount="indefinite"/>
+      </line>
+      <line x1="28" y1="28" x2="48" y2="32" stroke="url(#logoGold)" stroke-width="1" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="2.8s" begin="0.2s" repeatCount="indefinite"/>
+      </line>
+      <line x1="28" y1="28" x2="28" y2="48" stroke="url(#logoGold)" stroke-width="1" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="3.2s" begin="0.6s" repeatCount="indefinite"/>
+      </line>
+      <line x1="28" y1="28" x2="8" y2="34" stroke="url(#logoGold)" stroke-width="1" opacity="0.6">
+        <animate attributeName="opacity" values="0.6;1;0.6" dur="2.6s" begin="0.8s" repeatCount="indefinite"/>
+      </line>
+      <!-- Outer nodes -->
+      <circle cx="14" cy="14" r="3.5" fill="url(#nodeGlow)" opacity="0.8">
+        <animate attributeName="r" values="3.5;4.5;3.5" dur="2.5s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="42" cy="14" r="3" fill="url(#nodeGlow)" opacity="0.7">
+        <animate attributeName="r" values="3;4;3" dur="3s" begin="0.4s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="48" cy="32" r="3" fill="url(#nodeGlow)" opacity="0.65">
+        <animate attributeName="r" values="3;4;3" dur="2.8s" begin="0.2s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="28" cy="48" r="3.5" fill="url(#nodeGlow)" opacity="0.75">
+        <animate attributeName="r" values="3.5;4.5;3.5" dur="3.2s" begin="0.6s" repeatCount="indefinite"/>
+      </circle>
+      <circle cx="8" cy="34" r="3" fill="url(#nodeGlow)" opacity="0.7">
+        <animate attributeName="r" values="3;4;3" dur="2.6s" begin="0.8s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Center hub -->
+      <circle cx="28" cy="28" r="7" fill="none" stroke="url(#logoGold)" stroke-width="1.5"/>
+      <circle cx="28" cy="28" r="4" fill="url(#logoGold)">
+        <animate attributeName="opacity" values="0.9;1;0.9" dur="2s" repeatCount="indefinite"/>
+      </circle>
+      <!-- Outer ring pulse -->
+      <circle cx="28" cy="28" r="10" fill="none" stroke="url(#logoGold)" stroke-width="0.5" opacity="0.3">
+        <animate attributeName="r" values="10;14;10" dur="3s" repeatCount="indefinite"/>
+        <animate attributeName="opacity" values="0.3;0;0.3" dur="3s" repeatCount="indefinite"/>
+      </circle>
+    </g>
+    <!-- ZALIO wordmark -->
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#logoGold)">ZALIO</text>
+    <!-- Thin underline -->
+    <line x1="72" y1="60" x2="214" y2="60" stroke="url(#logoGold)" stroke-width="0.5" opacity="0.5"/>
+  </svg>
+
+  <div class="auth-tagline">Verified Community Network</div>
+
+  <div style="text-align:center; margin-bottom: 38px; animation: fadeUp 0.9s var(--ease-smooth) 0.4s both;">
+    <!-- Network illustration instead of cross emoji -->
+    <svg width="90" height="90" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:18px;">
+      <defs>
+        <radialGradient id="centerGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" style="stop-color:#9aa4ae;stop-opacity:0.25"/>
+          <stop offset="100%" style="stop-color:#9aa4ae;stop-opacity:0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="45" cy="45" r="42" fill="url(#centerGrad)"/>
+      <!-- Outer ring -->
+      <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(176,184,193,0.15)" stroke-width="1"/>
+      <!-- Connections -->
+      <line x1="45" y1="45" x2="22" y2="20" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <line x1="45" y1="45" x2="68" y2="20" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <line x1="45" y1="45" x2="75" y2="48" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <line x1="45" y1="45" x2="62" y2="70" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <line x1="45" y1="45" x2="28" y2="70" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <line x1="45" y1="45" x2="15" y2="48" stroke="rgba(176,184,193,0.5)" stroke-width="1.2"/>
+      <!-- Node pulses -->
+      <circle cx="22" cy="20" r="5" fill="rgba(176,184,193,0.7)"><animate attributeName="r" values="5;6.5;5" dur="2.2s" repeatCount="indefinite"/></circle>
+      <circle cx="68" cy="20" r="4" fill="rgba(176,184,193,0.6)"><animate attributeName="r" values="4;5.5;4" dur="2.8s" begin="0.3s" repeatCount="indefinite"/></circle>
+      <circle cx="75" cy="48" r="4.5" fill="rgba(176,184,193,0.65)"><animate attributeName="r" values="4.5;6;4.5" dur="2.4s" begin="0.6s" repeatCount="indefinite"/></circle>
+      <circle cx="62" cy="70" r="4" fill="rgba(176,184,193,0.6)"><animate attributeName="r" values="4;5.5;4" dur="3s" begin="0.9s" repeatCount="indefinite"/></circle>
+      <circle cx="28" cy="70" r="4.5" fill="rgba(176,184,193,0.65)"><animate attributeName="r" values="4.5;6;4.5" dur="2.6s" begin="0.4s" repeatCount="indefinite"/></circle>
+      <circle cx="15" cy="48" r="4" fill="rgba(176,184,193,0.6)"><animate attributeName="r" values="4;5.5;4" dur="2.9s" begin="0.7s" repeatCount="indefinite"/></circle>
+      <!-- Center node -->
+      <circle cx="45" cy="45" r="9" fill="none" stroke="rgba(176,184,193,0.5)" stroke-width="1.5"/>
+      <circle cx="45" cy="45" r="5.5" fill="#9aa4ae"><animate attributeName="opacity" values="0.9;1;0.9" dur="2s" repeatCount="indefinite"/></circle>
+    </svg>
+
+    <div style="font-family:'Bodoni Moda',serif; font-size:18px; font-style:italic; color:var(--pearl-dim); line-height:1.75; max-width:270px; margin:0 auto;">
+      "A safe, trusted space for Pakistan's Christian community to connect, grow, and serve."
+    </div>
+  </div>
+
+  <div style="width:100%; max-width:400px; animation: fadeUp 1s var(--ease-smooth) 0.6s both;">
+    <button class="btn-primary" onclick="showScreen('role-select')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+      Create Account
+    </button>
+    <button class="btn-secondary" onclick="showScreen('login-screen')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      Already a Member? Sign In
+    </button>
+  </div>
+</div>
+
+<!-- Login Screen -->
+<div id="login-screen" class="auth-screen hidden">
+  <svg class="zalio-logo-svg" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="logoGold2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" style="stop-color:#c8d0d8"/>
+        <stop offset="50%" style="stop-color:#9aa4ae"/>
+        <stop offset="100%" style="stop-color:#606870"/>
+      </linearGradient>
+    </defs>
+    <g transform="translate(6, 12)">
+      <line x1="28" y1="28" x2="14" y2="14" stroke="url(#logoGold2)" stroke-width="1" opacity="0.6"/>
+      <line x1="28" y1="28" x2="42" y2="14" stroke="url(#logoGold2)" stroke-width="1" opacity="0.6"/>
+      <line x1="28" y1="28" x2="48" y2="32" stroke="url(#logoGold2)" stroke-width="1" opacity="0.6"/>
+      <line x1="28" y1="28" x2="28" y2="48" stroke="url(#logoGold2)" stroke-width="1" opacity="0.6"/>
+      <line x1="28" y1="28" x2="8" y2="34" stroke="url(#logoGold2)" stroke-width="1" opacity="0.6"/>
+      <circle cx="14" cy="14" r="3.5" fill="url(#logoGold2)" opacity="0.75"/>
+      <circle cx="42" cy="14" r="3" fill="url(#logoGold2)" opacity="0.65"/>
+      <circle cx="48" cy="32" r="3" fill="url(#logoGold2)" opacity="0.6"/>
+      <circle cx="28" cy="48" r="3.5" fill="url(#logoGold2)" opacity="0.7"/>
+      <circle cx="8" cy="34" r="3" fill="url(#logoGold2)" opacity="0.65"/>
+      <circle cx="28" cy="28" r="7" fill="none" stroke="url(#logoGold2)" stroke-width="1.5"/>
+      <circle cx="28" cy="28" r="4" fill="url(#logoGold2)"/>
+    </g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#logoGold2)">ZALIO</text>
+    <line x1="72" y1="60" x2="214" y2="60" stroke="url(#logoGold2)" stroke-width="0.5" opacity="0.5"/>
+  </svg>
+  <div class="auth-tagline">Welcome Back</div>
+  <div class="auth-card">
+    <div class="auth-title">Sign In</div>
+    <div class="auth-subtitle">Your account is protected with multi-layer verification.</div>
+    <div class="form-group">
+      <label class="form-label">Email or Phone</label>
+      <input type="text" class="form-input" placeholder="Enter your email or phone">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" placeholder="Enter password">
+    </div>
+    <button class="btn-primary" onclick="enterApp()" style="margin-top:10px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+      Sign In
+    </button>
+    <button class="btn-secondary" onclick="showScreen('welcome-screen')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back
+    </button>
+  </div>
+</div>
+
+<!-- ==================== ROLE SELECTION ==================== -->
+<div id="role-select" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="logoGoldR" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#logoGoldR)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#logoGoldR)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#logoGoldR)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#logoGoldR)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#logoGoldR)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#logoGoldR)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#logoGoldR)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#logoGoldR)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#logoGoldR)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#logoGoldR)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#logoGoldR)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#logoGoldR)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#logoGoldR)">ZALIO</text>
+  </svg>
+  <div class="auth-tagline" style="margin-bottom:28px;">Choose Your Role</div>
+
+  <div style="width:100%; max-width:400px;">
+    <div style="font-family:'Bodoni Moda',serif; font-size:20px; color:var(--pearl); text-align:center; margin-bottom:8px;">Who are you joining as?</div>
+    <div style="font-size:12px; color:var(--pearl-dim); text-align:center; margin-bottom:28px; font-family:'Jost',sans-serif; letter-spacing:0.5px;">Select the option that best describes your role in the community</div>
+
+    <!-- Church Member -->
+    <div class="role-card" onclick="selectRole('member')">
+      <div class="role-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <div class="role-title">Church Member</div>
+        <div class="role-desc">Register as a verified member of your local church. Your pastor will approve your account.</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <!-- Pastor / Church Leader -->
+    <div class="role-card" onclick="selectRole('pastor')">
+      <div class="role-icon" style="background:rgba(90,138,114,0.12); border-color:var(--border-green);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <div class="role-title">Pastor / Church Leader</div>
+        <div class="role-desc">Register your church and manage member approvals. You will approve member registrations.</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <!-- Organization -->
+    <div class="role-card" onclick="selectRole('org')">
+      <div class="role-icon" style="background:rgba(100,130,200,0.12); border-color:rgba(100,130,200,0.28);">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8aa4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div class="role-info">
+        <div class="role-title">Organization</div>
+        <div class="role-desc">Register your Christian NGO, ministry, or organization. Post jobs, events, and resources.</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+
+    <button class="btn-secondary" onclick="showScreen('welcome-screen')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Back
+    </button>
+  </div>
+</div>
+
+<!-- ==================== CHURCH MEMBER SIGNUP ==================== -->
+
+<!-- Member Step 1: Basic Info -->
+<div id="member-step1" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgM1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgM1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgM1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgM1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgM1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgM1)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgM1)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgM1)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgM1)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgM1)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgM1)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgM1)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgM1)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgM1)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill member-pill">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Church Member
+      </span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Personal Details</div>
+    <div class="auth-subtitle">Step 1 of 4 — Your basic information</div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" class="form-input" id="m-name" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" id="m-email" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input type="tel" class="form-input" id="m-phone" placeholder="+92 XXX XXXXXXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="m-pass" placeholder="Create a strong password">
+    </div>
+    <button class="btn-primary" onclick="showScreen('member-step2')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('role-select')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Member Step 2: Church Affiliation -->
+<div id="member-step2" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgM2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgM2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgM2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgM2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgM2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgM2)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgM2)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgM2)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgM2)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgM2)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgM2)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgM2)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgM2)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgM2)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill member-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Church Member</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Church Affiliation</div>
+    <div class="auth-subtitle">Step 2 of 4 — Link your church. Your pastor will be notified to approve your account.</div>
+    <div class="info-banner" style="margin-bottom:18px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>Your registration request will be sent to your pastor for approval. Make sure your pastor is already registered on Zalio.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Name</label>
+      <input type="text" class="form-input" id="m-church" placeholder="Name of your church">
+    </div>
+    <div class="form-group">
+      <label class="form-label">City</label>
+      <input type="text" class="form-input" id="m-city" placeholder="Your city">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pastor's Name</label>
+      <input type="text" class="form-input" id="m-pastor-name" placeholder="Your pastor's full name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Pastor's Phone / Email</label>
+      <input type="text" class="form-input" id="m-pastor-contact" placeholder="Pastor's contact for approval request">
+    </div>
+    <button class="btn-primary" onclick="showScreen('member-step3')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('member-step1')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Member Step 3: Upload Document -->
+<div id="member-step3" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgM3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgM3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgM3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgM3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgM3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgM3)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgM3)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgM3)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgM3)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgM3)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgM3)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgM3)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgM3)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgM3)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill member-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Church Member</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Identity Proof</div>
+    <div class="auth-subtitle">Step 3 of 4 — Upload your church membership document</div>
+    <div class="info-banner" style="margin-bottom:18px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <div>Encrypted and only seen by your pastor and our admin team. Never shared publicly.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Membership Card / Letter</label>
+      <div style="background:var(--glass); border:1.5px dashed var(--border); border-radius:10px; padding:24px; text-align:center; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.borderColor='var(--border-gold)'" onmouseout="this.style.borderColor='var(--border)'">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 10px;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <div style="font-size:13px; color:var(--pearl-dim);">Tap to upload a photo</div>
+        <div style="font-size:11px; color:var(--pearl-ghost); margin-top:4px;">JPG, PNG — Max 5MB</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Referred By <span style="color:var(--pearl-ghost); font-size:10px; letter-spacing:1px;">(Optional)</span></label>
+      <input type="text" class="form-input" placeholder="Referral code or member name">
+    </div>
+    <button class="btn-primary" onclick="showScreen('member-step4')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('member-step2')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Member Step 4: Awaiting Pastor Approval -->
+<div id="member-step4" class="auth-screen hidden">
+  <div style="text-align:center; padding:20px 0 32px; width:100%; max-width:400px;">
+    <!-- Animated clock / pending -->
+    <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 20px;display:block;">
+      <circle cx="40" cy="40" r="36" fill="var(--gold-pale)" stroke="var(--border-gold)" stroke-width="1.5"/>
+      <circle cx="40" cy="40" r="36" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="226" stroke-dashoffset="60" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <line x1="40" y1="22" x2="40" y2="42" stroke="var(--gold)" stroke-width="3" stroke-linecap="round"/>
+      <line x1="40" y1="42" x2="52" y2="48" stroke="var(--gold)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+    <div style="font-family:'Bodoni Moda',serif; font-size:26px; color:var(--pearl); margin-bottom:10px;">Awaiting Pastor Approval</div>
+    <div style="font-size:13px; color:var(--pearl-dim); line-height:1.75; max-width:290px; margin:0 auto 28px; font-family:'Jost',sans-serif;">
+      Your registration has been sent to your pastor for approval. You will be notified once they approve your account.
+    </div>
+
+    <!-- Approval flow diagram -->
+    <div style="background:var(--glass); border:1px solid var(--border); border-radius:14px; padding:18px; text-align:left; margin-bottom:20px;">
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-family:'Jost',sans-serif; margin-bottom:14px;">Approval Flow</div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="step-icon step-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <div style="font-size:13px; color:var(--pearl); font-family:'Jost',sans-serif;">You submitted registration</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="step-icon step-active"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div>
+            <div style="font-size:13px; color:var(--pearl); font-family:'Jost',sans-serif;">Pastor reviews & approves</div>
+            <div style="font-size:11px; color:var(--pearl-dim); font-family:'Jost',sans-serif; margin-top:2px;">Notification sent to your pastor</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="step-icon step-pending"></div>
+          <div style="font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;">Admin final verification</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="step-icon step-pending"></div>
+          <div style="font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;">Account activated</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="enterApp()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Preview App (Demo)
+    </button>
+  </div>
+</div>
+
+<!-- ==================== PASTOR / CHURCH LEADER SIGNUP ==================== -->
+
+<!-- Pastor Step 1: Personal Info -->
+<div id="pastor-step1" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgP1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgP1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgP1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgP1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgP1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgP1)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgP1)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgP1)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgP1)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgP1)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgP1)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgP1)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgP1)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgP1)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill pastor-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Pastor / Church Leader</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Personal Details</div>
+    <div class="auth-subtitle">Step 1 of 3 — Your personal information</div>
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" class="form-input" placeholder="Your full name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title / Designation</label>
+      <select class="form-select">
+        <option>Pastor</option>
+        <option>Reverend</option>
+        <option>Bishop</option>
+        <option>Elder</option>
+        <option>Deacon</option>
+        <option>Church Leader</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" placeholder="your@email.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input type="tel" class="form-input" placeholder="+92 XXX XXXXXXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" placeholder="Create a strong password">
+    </div>
+    <button class="btn-primary" onclick="showScreen('pastor-step2')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('role-select')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Pastor Step 2: Church Details -->
+<div id="pastor-step2" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgP2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgP2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgP2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgP2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgP2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgP2)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgP2)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgP2)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgP2)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgP2)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgP2)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgP2)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgP2)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgP2)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill pastor-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Pastor / Church Leader</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Church Details</div>
+    <div class="auth-subtitle">Step 2 of 3 — Register your church on Zalio</div>
+    <div class="info-banner" style="margin-bottom:18px;">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <div>Once approved, you can manage and approve member registrations from your church through your dashboard.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Name</label>
+      <input type="text" class="form-input" placeholder="Official name of your church">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Denomination</label>
+      <select class="form-select">
+        <option>Catholic</option>
+        <option>Presbyterian</option>
+        <option>Methodist</option>
+        <option>Baptist</option>
+        <option>Pentecostal</option>
+        <option>Anglican</option>
+        <option>Church of Pakistan</option>
+        <option>Full Gospel</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">City</label>
+      <input type="text" class="form-input" placeholder="City where your church is located">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Address</label>
+      <input type="text" class="form-input" placeholder="Street address (general area)">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Approx. Congregation Size</label>
+      <select class="form-select">
+        <option>1–50 members</option>
+        <option>51–150 members</option>
+        <option>151–500 members</option>
+        <option>500+ members</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="showScreen('pastor-step3')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('pastor-step1')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Pastor Step 3: Verification -->
+<div id="pastor-step3" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgP3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgP3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgP3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgP3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgP3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgP3)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgP3)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgP3)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgP3)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgP3)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgP3)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgP3)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgP3)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgP3)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill pastor-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> Pastor / Church Leader</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div>
+    </div>
+    <div class="auth-title">Church Verification</div>
+    <div class="auth-subtitle">Step 3 of 3 — Upload credentials for admin review</div>
+    <div class="form-group">
+      <label class="form-label">Ordination / Leadership Certificate</label>
+      <div style="background:var(--glass); border:1.5px dashed var(--border); border-radius:10px; padding:22px; text-align:center; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.borderColor='var(--border-green)'" onmouseout="this.style.borderColor='var(--border)'">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 8px;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <div style="font-size:12px; color:var(--pearl-dim);">Tap to upload document</div>
+        <div style="font-size:10px; color:var(--pearl-ghost); margin-top:4px;">JPG, PNG, PDF — Max 10MB</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Registration Number <span style="color:var(--pearl-ghost); font-size:10px;">(Optional)</span></label>
+      <input type="text" class="form-input" placeholder="Government registration number if available">
+    </div>
+    <button class="btn-primary" onclick="showScreen('pastor-approved')">Submit Application <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('pastor-step2')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Pastor Submitted -->
+<div id="pastor-approved" class="auth-screen hidden">
+  <div style="text-align:center; padding:20px 0 32px; width:100%; max-width:400px;">
+    <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 20px;display:block;">
+      <circle cx="40" cy="40" r="36" fill="var(--gold-pale)" stroke="var(--border-gold)" stroke-width="1.5"/>
+      <circle cx="40" cy="40" r="36" fill="none" stroke="var(--gold)" stroke-width="2" stroke-dasharray="226" stroke-dashoffset="60" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <polyline points="24,40 36,52 56,30" stroke="var(--gold)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <div style="font-family:'Bodoni Moda',serif; font-size:26px; color:var(--pearl); margin-bottom:10px;">Application Submitted</div>
+    <div style="font-size:13px; color:var(--pearl-dim); line-height:1.75; max-width:290px; margin:0 auto 28px; font-family:'Jost',sans-serif;">
+      Our admin team will verify your church credentials within 24–48 hours. Once approved, you can start managing member approvals.
+    </div>
+    <div style="background:var(--glass); border:1px solid var(--border-green); border-radius:12px; padding:16px; text-align:left; margin-bottom:20px;">
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--green); font-family:'Jost',sans-serif; margin-bottom:12px;">Your Responsibilities</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Review member registration requests from your church
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Approve or decline members based on your knowledge
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Post church events and announcements
+        </div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="enterApp()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Preview App (Demo)
+    </button>
+  </div>
+</div>
+
+<!-- ==================== ORGANIZATION SIGNUP ==================== -->
+
+<!-- Org Step 1: Organization Details -->
+<div id="org-step1" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgO1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgO1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgO1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgO1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgO1)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgO1)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgO1)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgO1)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgO1)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgO1)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgO1)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgO1)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgO1)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgO1)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill org-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Organization</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot active"></div><div class="step-dot"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Organization Details</div>
+    <div class="auth-subtitle">Step 1 of 3 — Tell us about your organization</div>
+    <div class="form-group">
+      <label class="form-label">Organization Name</label>
+      <input type="text" class="form-input" placeholder="Official organization name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Organization Type</label>
+      <select class="form-select">
+        <option>Christian NGO</option>
+        <option>Ministry / Mission</option>
+        <option>Educational Institution</option>
+        <option>Healthcare Organization</option>
+        <option>Media / Publishing</option>
+        <option>Business / Employer</option>
+        <option>Community Group</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">City / Region</label>
+      <input type="text" class="form-input" placeholder="Primary city of operation">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Brief Description</label>
+      <textarea class="form-textarea" placeholder="What does your organization do?" style="min-height:80px;"></textarea>
+    </div>
+    <button class="btn-primary" onclick="showScreen('org-step2')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('role-select')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Org Step 2: Contact Person -->
+<div id="org-step2" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgO2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgO2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgO2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgO2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgO2)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgO2)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgO2)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgO2)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgO2)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgO2)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgO2)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgO2)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgO2)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgO2)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill org-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Organization</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot active"></div><div class="step-dot"></div>
+    </div>
+    <div class="auth-title">Contact Person</div>
+    <div class="auth-subtitle">Step 2 of 3 — Representative details</div>
+    <div class="form-group">
+      <label class="form-label">Representative Name</label>
+      <input type="text" class="form-input" placeholder="Contact person's full name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Designation</label>
+      <input type="text" class="form-input" placeholder="e.g. Director, Manager, Coordinator">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" placeholder="official@organization.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Phone Number</label>
+      <input type="tel" class="form-input" placeholder="+92 XXX XXXXXXX">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" placeholder="Create a strong password">
+    </div>
+    <button class="btn-primary" onclick="showScreen('org-step3')">Continue <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('org-step1')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Org Step 3: Documents -->
+<div id="org-step3" class="auth-screen hidden">
+  <svg class="zalio-logo-sm" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg" style="margin-bottom:14px;">
+    <defs><linearGradient id="lgO3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/></linearGradient></defs>
+    <g transform="translate(6,12)"><line x1="28" y1="28" x2="14" y2="14" stroke="url(#lgO3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="42" y2="14" stroke="url(#lgO3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="48" y2="32" stroke="url(#lgO3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="28" y2="48" stroke="url(#lgO3)" stroke-width="1" opacity="0.5"/><line x1="28" y1="28" x2="8" y2="34" stroke="url(#lgO3)" stroke-width="1" opacity="0.5"/><circle cx="14" cy="14" r="3" fill="url(#lgO3)" opacity="0.7"/><circle cx="42" cy="14" r="2.5" fill="url(#lgO3)" opacity="0.6"/><circle cx="48" cy="32" r="2.5" fill="url(#lgO3)" opacity="0.6"/><circle cx="28" cy="48" r="3" fill="url(#lgO3)" opacity="0.65"/><circle cx="8" cy="34" r="2.5" fill="url(#lgO3)" opacity="0.6"/><circle cx="28" cy="28" r="6" fill="none" stroke="url(#lgO3)" stroke-width="1.5"/><circle cx="28" cy="28" r="3.5" fill="url(#lgO3)"/></g>
+    <text x="72" y="54" font-family="'Bodoni Moda', serif" font-size="38" font-weight="600" letter-spacing="6" fill="url(#lgO3)">ZALIO</text>
+  </svg>
+  <div style="height:4px;"></div>
+  <div class="auth-card" style="max-width:400px; width:100%;">
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+      <span class="role-pill org-pill"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> Organization</span>
+    </div>
+    <div class="step-dots">
+      <div class="step-dot done"></div><div class="step-dot done"></div><div class="step-dot active"></div>
+    </div>
+    <div class="auth-title">Verification Documents</div>
+    <div class="auth-subtitle">Step 3 of 3 — Upload registration proof for admin review</div>
+    <div class="form-group">
+      <label class="form-label">Registration Certificate / Letter</label>
+      <div style="background:var(--glass); border:1.5px dashed var(--border); border-radius:10px; padding:22px; text-align:center; cursor:pointer; transition:all 0.3s;" onmouseover="this.style.borderColor='rgba(100,130,200,0.5)'" onmouseout="this.style.borderColor='var(--border)'">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="margin:0 auto 8px;display:block;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <div style="font-size:12px; color:var(--pearl-dim);">Tap to upload document</div>
+        <div style="font-size:10px; color:var(--pearl-ghost); margin-top:4px;">JPG, PNG, PDF — Max 10MB</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Website <span style="color:var(--pearl-ghost); font-size:10px;">(Optional)</span></label>
+      <input type="url" class="form-input" placeholder="https://yourorganization.org">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Church Partnership <span style="color:var(--pearl-ghost); font-size:10px;">(Optional)</span></label>
+      <input type="text" class="form-input" placeholder="Name of affiliated church (if any)">
+    </div>
+    <button class="btn-primary" onclick="showScreen('org-approved')">Submit Application <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <button class="btn-secondary" onclick="showScreen('org-step2')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  </div>
+</div>
+
+<!-- Org Submitted -->
+<div id="org-approved" class="auth-screen hidden">
+  <div style="text-align:center; padding:20px 0 32px; width:100%; max-width:400px;">
+    <svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto 20px;display:block;">
+      <circle cx="40" cy="40" r="36" fill="rgba(100,130,200,0.12)" stroke="rgba(100,130,200,0.3)" stroke-width="1.5"/>
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#8aa4ff" stroke-width="2" stroke-dasharray="226" stroke-dashoffset="60" stroke-linecap="round">
+        <animateTransform attributeName="transform" type="rotate" from="0 40 40" to="360 40 40" dur="3s" repeatCount="indefinite"/>
+      </circle>
+      <rect x="26" y="28" width="28" height="22" rx="3" fill="none" stroke="#8aa4ff" stroke-width="2.5"/>
+      <path d="M34 28v-4a6 6 0 0 1 12 0v4" stroke="#8aa4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </svg>
+    <div style="font-family:'Bodoni Moda',serif; font-size:26px; color:var(--pearl); margin-bottom:10px;">Application Submitted</div>
+    <div style="font-size:13px; color:var(--pearl-dim); line-height:1.75; max-width:290px; margin:0 auto 28px; font-family:'Jost',sans-serif;">
+      Our admin team will review your organization within 2–5 business days. You will receive a notification upon approval.
+    </div>
+    <div style="background:var(--glass); border:1px solid rgba(100,130,200,0.25); border-radius:12px; padding:16px; text-align:left; margin-bottom:20px;">
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#8aa4ff; font-family:'Jost',sans-serif; margin-bottom:12px;">After Approval You Can</div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8aa4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Post job openings and internships</div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8aa4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Offer scholarships and training programs</div>
+        <div style="display:flex; align-items:center; gap:10px; font-size:13px; color:var(--pearl-dim); font-family:'Jost',sans-serif;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8aa4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Organize community events</div>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="enterApp()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Preview App (Demo)
+    </button>
+  </div>
+</div>
+
+<!-- ==================== OLD SIGNUP SCREENS (kept for backward compat — hidden) ==================== -->
+<!-- Member Step 1 (old id kept) -->
+<div id="signup-step1" class="auth-screen hidden"></div>
+<div id="signup-step2" class="auth-screen hidden"></div>
+<div id="signup-step3" class="auth-screen hidden"></div>
+<div id="signup-step4" class="auth-screen hidden"></div>
+
+<!-- ==================== MAIN APP ==================== -->
+
+<!-- Top Header -->
+<div id="main-header" class="top-header" style="display:none;">
+  <div class="header-content">
+    <div class="app-title-header">
+      <!-- Header logo inline -->
+      <svg class="header-logo" viewBox="0 0 220 80" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#c8d0d8"/><stop offset="100%" style="stop-color:#9aa4ae"/>
+          </linearGradient>
+        </defs>
+        <g transform="translate(4, 10) scale(0.88)">
+          <line x1="28" y1="28" x2="14" y2="14" stroke="url(#hGold)" stroke-width="1" opacity="0.55"/>
+          <line x1="28" y1="28" x2="42" y2="14" stroke="url(#hGold)" stroke-width="1" opacity="0.55"/>
+          <line x1="28" y1="28" x2="48" y2="32" stroke="url(#hGold)" stroke-width="1" opacity="0.55"/>
+          <line x1="28" y1="28" x2="28" y2="48" stroke="url(#hGold)" stroke-width="1" opacity="0.55"/>
+          <line x1="28" y1="28" x2="8" y2="34" stroke="url(#hGold)" stroke-width="1" opacity="0.55"/>
+          <circle cx="14" cy="14" r="3" fill="url(#hGold)" opacity="0.7"/>
+          <circle cx="42" cy="14" r="2.5" fill="url(#hGold)" opacity="0.6"/>
+          <circle cx="48" cy="32" r="2.5" fill="url(#hGold)" opacity="0.6"/>
+          <circle cx="28" cy="48" r="3" fill="url(#hGold)" opacity="0.65"/>
+          <circle cx="8" cy="34" r="2.5" fill="url(#hGold)" opacity="0.6"/>
+          <circle cx="28" cy="28" r="6" fill="none" stroke="url(#hGold)" stroke-width="1.5"/>
+          <circle cx="28" cy="28" r="3.5" fill="url(#hGold)"/>
+        </g>
+        <text x="60" y="52" font-family="'Bodoni Moda', serif" font-size="34" font-weight="600" letter-spacing="5" fill="url(#hGold)">ZALIO</text>
+      </svg>
+    </div>
+    <div class="header-actions">
+      <!-- Bell icon -->
+      <div class="icon-btn" onclick="openModal('notif-modal')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          <animateTransform attributeName="transform" type="rotate" values="0 12 8;4 12 8;-4 12 8;0 12 8" dur="4s" repeatCount="indefinite"/>
+        </svg>
+        <div class="notif-badge">3</div>
+      </div>
+      <!-- Chat icon -->
+      <div class="icon-btn" onclick="navigateTo('messages')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pages Container -->
+<div id="app-pages" style="display:none;">
+
+<!-- Home Page -->
+<div id="home-page" class="page active">
+  <div class="wisdom-ticker">
+    <div class="ticker-label">✦ Daily Verse</div>
+    <div class="ticker-text" id="ticker-text">"For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you."</div>
+    <div class="ticker-author" id="ticker-author">— Jeremiah 29:11</div>
+  </div>
+
+  <div class="quick-actions">
+    <div class="quick-action" onclick="navigateTo('events')">
+      <div class="quick-action-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+          <animate attributeName="opacity" values="1;0.7;1" dur="3s" repeatCount="indefinite"/>
+        </svg>
+      </div>
+      <div class="quick-action-label">Events</div>
+    </div>
+    <div class="quick-action" onclick="navigateTo('community')">
+      <div class="quick-action-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          <animate attributeName="stroke-width" values="1.6;2.2;1.6" dur="2s" repeatCount="indefinite"/>
+        </svg>
+      </div>
+      <div class="quick-action-label">Prayer</div>
+    </div>
+    <div class="quick-action" onclick="navigateTo('resources')">
+      <div class="quick-action-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+          <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+        </svg>
+      </div>
+      <div class="quick-action-label">Jobs</div>
+    </div>
+    <div class="quick-action" onclick="navigateTo('messages')">
+      <div class="quick-action-icon">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8aa4ff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+      </div>
+      <div class="quick-action-label">Messages</div>
+    </div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Upcoming Events</div>
+    <span class="view-all" onclick="navigateTo('events')">View All</span>
+  </div>
+
+  <div id="home-events"></div>
+
+  <div class="section-header">
+    <div class="section-title">Prayer Requests</div>
+    <span class="view-all" onclick="navigateTo('community')">View All</span>
+  </div>
+
+  <div id="home-prayers"></div>
+</div>
+
+<!-- Events Page -->
+<div id="events-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <input type="text" class="search-bar" id="search-input" placeholder="Search events...">
+  <div class="filter-chips">
+    <div class="filter-chip active" data-filter="all">All</div>
+    <div class="filter-chip" data-filter="Training">Training</div>
+    <div class="filter-chip" data-filter="Workshop">Workshop</div>
+    <div class="filter-chip" data-filter="Summit">Summit</div>
+    <div class="filter-chip" data-filter="Prayer">Prayer Meet</div>
+    <div class="filter-chip" data-filter="Youth">Youth</div>
+    <div class="filter-chip" data-filter="Service">Community Service</div>
+    <div class="filter-chip" data-filter="Job Fair">Job Fair</div>
+  </div>
+  <div id="events-list"></div>
+</div>
+
+<!-- Community Wall Page -->
+<div id="community-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="section-tabs">
+    <div class="section-tab active" data-wall="prayer" onclick="switchWall('prayer', this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      Prayer
+    </div>
+    <div class="section-tab" data-wall="testimony" onclick="switchWall('testimony', this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Testimony
+    </div>
+    <div class="section-tab" data-wall="wisdom" onclick="switchWall('wisdom', this)">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Wisdom
+    </div>
+  </div>
+  <div id="community-list"></div>
+</div>
+
+<!-- Messages Page -->
+<div id="messages-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="section-title" style="margin-bottom:18px;">Messages</div>
+  <div id="chat-list"></div>
+</div>
+
+<!-- Chat View Page -->
+<div id="chat-view-page" class="page" style="padding-bottom: 130px;">
+  <div style="display:flex; align-items:center; gap:12px; margin-bottom:22px;">
+    <button onclick="navigateTo('messages')" class="back-btn" style="margin-bottom:0;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+    <div class="chat-avatar" id="chat-avatar" style="width:38px; height:38px; font-size:16px;"></div>
+    <div>
+      <div style="font-size:15px; color:var(--pearl); font-family:'Jost',sans-serif;" id="chat-name">Name</div>
+      <div style="font-size:11px; color:var(--green); font-family:'Jost',sans-serif;">● Online</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+</div>
+
+<!-- Resources / Job Board Page -->
+<div id="resources-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="section-tabs">
+    <div class="section-tab active" data-res="jobs" onclick="switchResource('jobs', this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      Jobs
+    </div>
+    <div class="section-tab" data-res="internships" onclick="switchResource('internships', this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+      Internships
+    </div>
+    <div class="section-tab" data-res="scholarships" onclick="switchResource('scholarships', this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Scholarships
+    </div>
+    <div class="section-tab" data-res="training" onclick="switchResource('training', this)">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      Training
+    </div>
+  </div>
+  <div id="resources-list"></div>
+</div>
+
+<!-- Trust / Reputation Page -->
+<div id="trust-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="trust-score">
+    <div class="score-value">876</div>
+    <div class="score-label">Your Reputation Score</div>
+    <div class="trust-level">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="var(--gold)" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Trusted Member
+    </div>
+  </div>
+
+  <div class="trust-stats">
+    <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Events Hosted</div></div>
+    <div class="stat-card"><div class="stat-value">45</div><div class="stat-label">Posts</div></div>
+    <div class="stat-card"><div class="stat-value">128</div><div class="stat-label">Connections</div></div>
+    <div class="stat-card"><div class="stat-value">8</div><div class="stat-label">Verified By</div></div>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">Community Leaderboard</div>
+  </div>
+  <div id="leaderboard"></div>
+</div>
+
+<!-- Profile Page -->
+<div id="profile-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="profile-header">
+    <div class="profile-avatar">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="profile-name">Samuel Daniel</div>
+    <div class="profile-role">Youth Leader • Lahore</div>
+    <div class="verification-status status-verified">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      Verified Member
+    </div>
+  </div>
+
+  <div class="verification-progress">
+    <div class="progress-title">Verification Level</div>
+    <div class="progress-steps">
+      <div class="progress-step"><div class="step-icon step-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-text">Email & Phone Verified</div></div>
+      <div class="progress-step"><div class="step-icon step-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-text">Church Affiliation Confirmed</div></div>
+      <div class="progress-step"><div class="step-icon step-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-text">Pastor Reference Approved</div></div>
+      <div class="progress-step"><div class="step-icon step-done"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-text">Admin Verified</div></div>
+    </div>
+  </div>
+
+  <div class="profile-menu">
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div><div class="menu-label">Edit Profile</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><div class="menu-label">My Events</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="menu-label">Mentorship</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="menu-label">Saved Items</div></div><div class="menu-arrow">›</div></div>
+  </div>
+
+  <div class="profile-menu">
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div><div class="menu-label">Privacy Settings</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div><div class="menu-label">Notifications</div></div><div class="menu-arrow">›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><div class="menu-label">Language</div></div><div class="menu-arrow">Urdu ›</div></div>
+    <div class="menu-item"><div class="menu-left"><div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="menu-label">Help & Support</div></div><div class="menu-arrow">›</div></div>
+  </div>
+
+  <div class="profile-menu">
+    <div class="menu-item" onclick="showToast('Logging out...')">
+      <div class="menu-left">
+        <div class="menu-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></div>
+        <div class="menu-label" style="color:var(--rose);">Logout</div>
+      </div>
+      <div class="menu-arrow" style="color:var(--rose);">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Page -->
+<div id="admin-page" class="page">
+  <button onclick="navigateTo('home')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="admin-stats-grid">
+    <div class="admin-stat"><div class="admin-stat-value">247</div><div class="admin-stat-label">Total Users</div><div class="admin-stat-change">↑ +12 this week</div></div>
+    <div class="admin-stat"><div class="admin-stat-value">8</div><div class="admin-stat-label">Pending Reviews</div><div class="admin-stat-change" style="color:var(--gold);">Needs action</div></div>
+    <div class="admin-stat"><div class="admin-stat-value">18</div><div class="admin-stat-label">Active Events</div><div class="admin-stat-change">↑ 3 new today</div></div>
+    <div class="admin-stat"><div class="admin-stat-value">2</div><div class="admin-stat-label">Reports</div><div class="admin-stat-change" style="color:var(--rose);">Review needed</div></div>
+  </div>
+
+  <div class="admin-tabs">
+    <div class="admin-tab active" data-tab="users" onclick="renderAdmin('users', this)">Users</div>
+    <div class="admin-tab" data-tab="posts" onclick="renderAdmin('posts', this)">Posts</div>
+    <div class="admin-tab" data-tab="events" onclick="renderAdmin('events', this)">Events</div>
+    <div class="admin-tab" data-tab="reports" onclick="renderAdmin('reports', this)">Reports</div>
+    <div class="admin-tab" data-tab="broadcast" onclick="renderAdmin('broadcast', this)">Broadcast</div>
+    <div class="admin-tab" data-tab="settings" onclick="renderAdmin('settings', this)">Settings</div>
+  </div>
+
+  <div id="admin-content"></div>
+</div>
+
+<!-- Event Detail Page -->
+<div id="event-detail-page" class="page">
+  <button onclick="navigateTo('events')" class="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg> Back</button>
+  <div class="detail-header">
+    <div class="detail-title" id="event-detail-title">Event Title</div>
+    <div style="margin-bottom:14px;"><span class="event-type" id="event-detail-type">Type</span></div>
+    <div class="detail-meta">
+      <div class="detail-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="event-detail-date">Date</span>
+      </div>
+      <div class="detail-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span id="event-detail-time">Time</span>
+      </div>
+      <div class="detail-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span id="event-detail-location">Location</span>
+      </div>
+      <div class="detail-meta-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span id="event-detail-organizer">Organizer</span>
+      </div>
+    </div>
+    <div class="rsvp-count" style="margin-top:16px;">
+      <div class="attendee-bubbles">
+        <div class="attendee-bubble" style="background:var(--gold-pale);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="attendee-bubble" style="background:var(--rose-pale);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="attendee-bubble" style="background:var(--green-pale);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+      <span id="event-detail-attendees" style="font-family:'Jost',sans-serif; font-size:13px; color:var(--pearl-dim);">0 attending</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <div class="detail-section-title">About this Event</div>
+    <div class="detail-text" id="event-detail-description">Description</div>
+    <div class="btn-group">
+      <button class="btn-primary" style="flex:2;" onclick="showToast('RSVP confirmed! You are registered.')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        RSVP / Join
+      </button>
+      <button class="btn-outline" onclick="showToast('Link copied!')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share
+      </button>
+    </div>
+    <div style="margin-top:12px;">
+      <button class="btn-secondary" onclick="showToast('Reminder set!')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        Set Reminder
+      </button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end app-pages -->
+
+<!-- FAB Button -->
+<button class="fab" id="fab-btn" style="display:none;">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--void)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+</button>
+
+<!-- Bottom Navigation -->
+<div id="bottom-nav" class="bottom-nav" style="display:none;">
+  <div class="nav-item active" data-page="home">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+        <polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+    </div>
+    <div class="nav-label">Home</div>
+  </div>
+  <div class="nav-item" data-page="events">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </div>
+    <div class="nav-label">Events</div>
+  </div>
+  <div class="nav-item" data-page="community">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </svg>
+    </div>
+    <div class="nav-label">Community</div>
+  </div>
+  <div class="nav-item" data-page="resources">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/>
+        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+      </svg>
+    </div>
+    <div class="nav-label">Resources</div>
+  </div>
+  <div class="nav-item" data-page="profile">
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+        <circle cx="12" cy="7" r="4"/>
+      </svg>
+    </div>
+    <div class="nav-label">Profile</div>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- Notification Modal -->
+<div id="notif-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Notifications</div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-dot"></div>
+      <div><div class="notif-text">Your account has been verified by admin. Welcome to Zalio!</div><div class="notif-time">2 hours ago</div></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-dot"></div>
+      <div><div class="notif-text">Leadership Summit 2026 — Registration closes in 3 days. 156 people attending.</div><div class="notif-time">5 hours ago</div></div>
+    </div>
+    <div class="notif-item unread">
+      <div class="notif-dot"></div>
+      <div><div class="notif-text">Maria Masih replied to your prayer request: "Praying for you"</div><div class="notif-time">1 day ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot read"></div>
+      <div><div class="notif-text">New job posted: Software Developer at Christian Tech Solutions, Lahore</div><div class="notif-time">2 days ago</div></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-dot read"></div>
+      <div><div class="notif-text">Youth Workshop — Islamabad added 12 new attendees</div><div class="notif-time">3 days ago</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="event-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Post an Event</div>
+    </div>
+    <div class="info-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div>Events are reviewed by admin before publishing. Approval takes 2-6 hours.</div>
+    </div>
+    <form id="event-form">
+      <div class="form-group">
+        <label class="form-label">Event Name</label>
+        <input type="text" class="form-input" id="event-name" required placeholder="Event title">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-select" id="event-type" required>
+          <option value="Training">Training Program</option>
+          <option value="Workshop">Workshop</option>
+          <option value="Summit">Summit / Conference</option>
+          <option value="Prayer">Prayer Meeting</option>
+          <option value="Youth">Youth Event</option>
+          <option value="Service">Community Service</option>
+          <option value="Job Fair">Job Fair</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date & Time</label>
+        <input type="datetime-local" class="form-input" id="event-datetime" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Location (General area only)</label>
+        <input type="text" class="form-input" id="event-location" required placeholder="e.g. Lahore, Punjab">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Attendees <span style="color:var(--pearl-ghost); font-size:10px;">(Optional)</span></label>
+        <input type="number" class="form-input" id="event-capacity" placeholder="Leave blank for unlimited">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="event-description" required placeholder="Describe your event..."></textarea>
+      </div>
+      <button type="submit" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        Submit for Approval
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Add Post Modal -->
+<div id="post-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Share with Community</div>
+    </div>
+    <form id="post-form">
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" id="post-type">
+          <option value="prayer">Prayer Request</option>
+          <option value="testimony">Testimony / Praise</option>
+          <option value="wisdom">Word of Wisdom</option>
+          <option value="request">Community Request</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Your Message</label>
+        <textarea class="form-textarea" id="post-text" placeholder="Share with your community..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Post As</label>
+        <select class="form-select" id="post-anonymous">
+          <option value="named">My Name (Samuel Daniel)</option>
+          <option value="anon">Anonymous</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Post
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Broadcast Modal (Admin) -->
+<div id="broadcast-modal" class="modal">
+  <div class="modal-content">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div class="modal-title">Send Broadcast</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Target Audience</label>
+      <select class="form-select">
+        <option>All Verified Members</option>
+        <option>Members in Lahore</option>
+        <option>Members in Islamabad</option>
+        <option>Youth Members Only</option>
+        <option>Event Organizers</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message Title</label>
+      <input type="text" class="form-input" placeholder="Announcement title">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Message</label>
+      <textarea class="form-textarea" placeholder="Write your announcement..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Send Via</label>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--pearl-dim); cursor:pointer; font-family:'Jost',sans-serif;">
+          <input type="checkbox" checked style="accent-color:var(--gold);"> In-App
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--pearl-dim); cursor:pointer; font-family:'Jost',sans-serif;">
+          <input type="checkbox" style="accent-color:var(--gold);"> Email
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--pearl-dim); cursor:pointer; font-family:'Jost',sans-serif;">
+          <input type="checkbox" style="accent-color:var(--gold);"> SMS
+        </label>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="closeModal('broadcast-modal'); showToast('Broadcast sent to 247 members!')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      Send Broadcast
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast"></div>
+
+<!-- Chat Input -->
+<div id="chat-input-bar" class="chat-input-bar" style="display:none;">
+  <input type="text" class="chat-input" id="msg-input" placeholder="Type a message...">
+  <button class="chat-send-btn" onclick="sendMessage()">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--void)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13"/>
+      <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+    </svg>
+  </button>
+</div>
+
+<script>
+// ==================== Stars ====================
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const stars = Array.from({length:180}, () => ({
+  x: Math.random() * canvas.width,
+  y: Math.random() * canvas.height,
+  r: Math.random() * 1.4 + 0.3,
+  opacity: Math.random() * 0.5 + 0.2,
+  twinkle: Math.random() * 0.015 + 0.005
+}));
+
+function drawStars() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  stars.forEach(s => {
+    s.opacity += s.twinkle;
+    if (s.opacity > 0.75 || s.opacity < 0.15) s.twinkle *= -1;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(240,232,216,${s.opacity})`;
+    ctx.fill();
+  });
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ==================== Auth ====================
+function showScreen(id) {
+  document.querySelectorAll('.auth-screen').forEach(s => s.classList.add('hidden'));
+  const target = document.getElementById(id);
+  target.classList.remove('hidden');
+}
+
+function enterApp() {
+  document.querySelectorAll('.auth-screen').forEach(s => { s.style.opacity='0'; s.style.transform='translateY(-20px)'; s.style.transition='all 0.5s'; });
+  setTimeout(() => {
+    document.querySelectorAll('.auth-screen').forEach(s => s.style.display = 'none');
+    document.getElementById('main-header').style.display = 'block';
+    document.getElementById('app-pages').style.display = 'block';
+    document.getElementById('bottom-nav').style.display = 'flex';
+    document.getElementById('fab-btn').style.display = 'flex';
+    initApp();
+  }, 480);
+}
+
+// ==================== Nav active state icon colors ====================
+function updateNavIcons() {
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const svgEl = item.querySelector('.nav-icon svg');
+    if (!svgEl) return;
+    if (item.classList.contains('active')) {
+      svgEl.setAttribute('stroke', 'var(--gold)');
+    } else {
+      svgEl.setAttribute('stroke', 'var(--pearl-dim)');
+    }
+  });
+}
+
+// ==================== Data ====================
+let events = [
+  {id:1, name:'Youth Leadership Summit 2026', type:'Summit', datetime:'2026-04-15T09:00', location:'Grand Hall, Lahore', organizer:'Pastor David Samuel', description:'A powerful gathering for young Christian leaders. Training on servant leadership, community building, and faith in the workplace. Open to all verified youth members.', attendees:156},
+  {id:2, name:'IT Skills Workshop', type:'Training', datetime:'2026-04-20T14:00', location:'Tech Hub, Islamabad', organizer:'Emmanuel Tech Group', description:'Hands-on training in web development, graphic design, and digital marketing. Certificates provided. Perfect for job seekers.', attendees:82},
+  {id:3, name:'Community Prayer Meeting', type:'Prayer', datetime:'2026-04-22T18:00', location:'Central Church, Faisalabad', organizer:'Rev. Peter Masih', description:'Monthly intercession prayer meeting for our community, nation, and persecuted believers. All welcome.', attendees:45},
+  {id:4, name:'Christian Job Fair 2026', type:'Job Fair', datetime:'2026-05-01T10:00', location:'Convention Center, Karachi', organizer:'PCCN Network', description:'Connect with Christian-friendly employers. Bring your CV. 30+ companies participating. Free entry for all verified members.', attendees:210},
+  {id:5, name:'Youth Bible Study Camp', type:'Youth', datetime:'2026-05-10T08:00', location:'Murree Hills (Camp Ground)', organizer:'Youth Ministry Pakistan', description:'3-day residential camp for youth 18-30. Bible study, worship, and professional development workshops.', attendees:65},
+  {id:6, name:'Community Service Day', type:'Service', datetime:'2026-04-28T09:00', location:'Old Anarkali, Lahore', organizer:'Hope Foundation', description:'Free medical checkups and food distribution for the needy. Volunteers needed! Join us for a day of serving.', attendees:120}
+];
+
+let communityPosts = [
+  {id:1, type:'prayer', text:'Please pray for my father who is critically ill. We believe in God\'s healing power. Thank you, brothers and sisters.', author:'Mary Grace', anon:false, verified:true, timestamp:'1 hour ago', ameen:23},
+  {id:2, type:'testimony', text:'After 8 months of searching, God opened a door! I got a job at a Christian organization. All glory to Him!', author:'Anonymous', anon:true, verified:false, timestamp:'3 hours ago', ameen:47},
+  {id:3, type:'wisdom', text:'In the valleys is where we learn patience. On the mountaintop is where we receive vision. Both are essential for the journey.', author:'Pastor Joseph Daniel', anon:false, verified:true, timestamp:'1 day ago', ameen:89},
+  {id:4, type:'prayer', text:'Please pray for safety for our community in Sheikhupura. Difficult situation there. God is our refuge and strength.', author:'Anonymous', anon:true, verified:false, timestamp:'2 days ago', ameen:156},
+  {id:5, type:'testimony', text:'My scholarship application for nursing was approved. God is faithful! Two years ago I could not even afford school.', author:'Ruth Pervaiz', anon:false, verified:true, timestamp:'3 days ago', ameen:201},
+  {id:6, type:'wisdom', text:'Service to others is the rent we pay for our room here on Earth. Let us serve generously and joyfully.', author:'Dr. Sarah Emmanuel', anon:false, verified:true, timestamp:'4 days ago', ameen:65}
+];
+
+const chats = [
+  {id:1, name:'Pastor David Samuel', avatar:'PS', time:'2m', preview:'See you at the summit tomorrow', unread:2, online:true},
+  {id:2, name:'Ruth Pervaiz', avatar:'RP', time:'15m', preview:'Thank you for the scholarship info!', unread:0, online:true},
+  {id:3, name:'Emmanuel Tech Group', avatar:'ET', time:'1h', preview:'Workshop materials are ready', unread:1, online:false},
+  {id:4, name:'Hope Foundation', avatar:'HF', time:'3h', preview:'Volunteers needed this Saturday', unread:0, online:false},
+  {id:5, name:'Maria Masih', avatar:'MM', time:'1d', preview:'Praying for your family', unread:0, online:true}
+];
+
+const chatMessages = {
+  1:[
+    {text:'Good morning brother! Are you coming to the summit?', sent:false, time:'9:00 AM'},
+    {text:'Yes, I will be there. Looking forward to it!', sent:true, time:'9:05 AM'},
+    {text:'Wonderful. I will save you a seat near the front.', sent:false, time:'9:06 AM'},
+    {text:'See you at the summit tomorrow', sent:false, time:'9:10 AM'}
+  ]
+};
+
+const resources = {
+  jobs:[
+    {title:'Software Developer', org:'Christian Tech Solutions', meta:'Lahore • Full-time • PKR 80k–120k', tags:['Tech','Development'], type:'job'},
+    {title:'Accountant', org:'St. Thomas Hospital', meta:'Karachi • Full-time • PKR 60k–90k', tags:['Finance','Healthcare'], type:'job'},
+    {title:'Youth Program Coordinator', org:'PCCN NGO', meta:'Islamabad • Contract • PKR 50k', tags:['Social Work','Youth'], type:'job'},
+    {title:'Graphic Designer', org:'Faith Media Group', meta:'Remote • Freelance', tags:['Design','Media'], type:'job'}
+  ],
+  internships:[
+    {title:'Business Development Intern', org:'Vision Consulting', meta:'Lahore • 3 months • Stipend', tags:['Business','Networking'], type:'job'},
+    {title:'Digital Marketing Intern', org:'Sunrise Media', meta:'Islamabad • 6 months', tags:['Marketing','Digital'], type:'job'}
+  ],
+  scholarships:[
+    {title:'PCCN Higher Education Fund', org:'Pakistan Christian Community Network', meta:'Deadline: June 2026 • Up to PKR 200k', tags:['University','Merit'], type:'scholarship'},
+    {title:'Medical Studies Grant', org:'Christian Doctors Pakistan', meta:'Deadline: May 2026 • MBBS/BDS', tags:['Medical','Full Grant'], type:'scholarship'}
+  ],
+  training:[
+    {title:'Digital Skills Bootcamp', org:'Emmanuel Tech Group', meta:'Online • 8 weeks • Free', tags:['IT','Certificate'], type:'training'},
+    {title:'Leadership & Ministry Training', org:'PCCN Academy', meta:'Lahore • 12 weeks', tags:['Leadership','Ministry'], type:'training'}
+  ]
+};
+
+const leaderboardData = [
+  {rank:1, name:'Pastor Joseph Daniel', role:'Senior Pastor, Lahore', score:2450},
+  {rank:2, name:'Dr. Sarah Emmanuel', role:'Medical Professional', score:2120},
+  {rank:3, name:'Ruth Pervaiz', role:'Youth Leader, Karachi', score:1890},
+  {rank:4, name:'Samuel Daniel', role:'Youth Leader, Lahore', score:876},
+  {rank:5, name:'Maria Masih', role:'Community Volunteer', score:820}
+];
+
+let currentFilter = 'all';
+let currentWall = 'prayer';
+let currentResource = 'jobs';
+let currentChatId = null;
+
+// ==================== Render Functions ====================
+function renderHomeEvents() {
+  const container = document.getElementById('home-events');
+  if (!container) return;
+  container.innerHTML = events.slice(0,3).map(e => {
+    const date = new Date(e.datetime);
+    return `<div class="event-card" onclick="showEventDetail(${e.id})">
+      <div class="event-title">${e.name}</div>
+      <div class="event-meta">
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${date.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${e.location}</span>
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ${e.attendees}</span>
+      </div>
+      <span class="event-type ${e.type==='Training'?'training':e.type==='Job Fair'?'job':e.type==='Prayer'?'prayer':''}">${e.type}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderHomePrayers() {
+  const container = document.getElementById('home-prayers');
+  if (!container) return;
+  const prayers = communityPosts.filter(p => p.type === 'prayer').slice(0,2);
+  container.innerHTML = prayers.map(p => `
+    <div class="wall-post">
+      <div class="wall-post-header">
+        <div class="post-avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="post-author-info">
+          <div class="post-author-name">${p.anon ? 'Anonymous' : p.author}</div>
+          <div class="post-author-meta">${p.timestamp}</div>
+        </div>
+        <span class="post-type-badge post-type-prayer">Prayer</span>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <div class="post-actions">
+        <div class="post-action" onclick="this.style.color='var(--gold)'">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Amen (${p.ameen})
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderEvents(filter, search='') {
+  const container = document.getElementById('events-list');
+  if (!container) return;
+  let filtered = filter === 'all' ? events : events.filter(e => e.type === filter);
+  if (search) filtered = filtered.filter(e => e.name.toLowerCase().includes(search.toLowerCase()) || e.location.toLowerCase().includes(search.toLowerCase()));
+  container.innerHTML = filtered.map(e => {
+    const date = new Date(e.datetime);
+    return `<div class="event-card" onclick="showEventDetail(${e.id})">
+      <div class="event-title">${e.name}</div>
+      <div class="event-meta">
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ${date.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}</span>
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ${e.location}</span>
+        <span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> ${e.attendees} attending</span>
+      </div>
+      <span class="event-type ${e.type==='Training'?'training':e.type==='Job Fair'?'job':e.type==='Prayer'?'prayer':''}">${e.type}</span>
+    </div>`;
+  }).join('') || '<div style="text-align:center;color:var(--pearl-dim);padding:40px 20px;font-family:\'Jost\',sans-serif;font-size:14px;">No events found</div>';
+}
+
+function renderCommunityWall(type) {
+  const container = document.getElementById('community-list');
+  if (!container) return;
+  const filtered = communityPosts.filter(p => p.type === type);
+  container.innerHTML = filtered.map(p => `
+    <div class="wall-post">
+      <div class="wall-post-header">
+        <div class="post-avatar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="post-author-info">
+          <div class="post-author-name">${p.anon ? 'Anonymous' : p.author}${p.verified ? ' <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : ''}</div>
+          <div class="post-author-meta">${p.timestamp}</div>
+        </div>
+        <span class="post-type-badge post-type-${p.type}">${p.type.charAt(0).toUpperCase()+p.type.slice(1)}</span>
+      </div>
+      <div class="post-text">${p.text}</div>
+      <div class="post-actions">
+        <div class="post-action" onclick="this.innerHTML='<svg width=&quot;13&quot; height=&quot;13&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;var(--gold)&quot; stroke=&quot;var(--gold)&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;><path d=&quot;M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z&quot;/></svg> Amen (${p.ameen+1})'; this.style.color='var(--gold)';">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          Amen (${p.ameen})
+        </div>
+        <div class="post-action" onclick="showToast('Reply coming soon...')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Reply
+        </div>
+      </div>
+    </div>
+  `).join('') || '<div style="text-align:center;color:var(--pearl-dim);padding:40px 20px;font-family:\'Jost\',sans-serif;font-size:14px;">No posts yet. Be the first to share!</div>';
+}
+
+function renderChatList() {
+  document.getElementById('chat-list').innerHTML = chats.map(c => `
+    <div class="chat-list-item" onclick="openChat(${c.id})">
+      <div class="chat-avatar">
+        <div style="font-family:'Bodoni Moda',serif;font-size:14px;font-weight:600;color:var(--gold);">${c.avatar}</div>
+        ${c.online ? '<div class="online-dot"></div>' : ''}
+      </div>
+      <div class="chat-info">
+        <div class="chat-name">${c.name}</div>
+        <div class="chat-preview">${c.preview}</div>
+      </div>
+      <div class="chat-meta">
+        <div class="chat-time">${c.time}</div>
+        ${c.unread > 0 ? `<div class="unread-badge">${c.unread}</div>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderResourceList(type) {
+  const items = resources[type] || [];
+  const iconMap = {
+    job: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>`,
+    scholarship: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--rose)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`,
+    training: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`
+  };
+  document.getElementById('resources-list').innerHTML = items.map(r => `
+    <div class="resource-card" onclick="showToast('Opening ${r.title}...')">
+      <div class="resource-card-header">
+        <div class="resource-icon ${r.type}">${iconMap[r.type] || iconMap.job}</div>
+        <div class="resource-info">
+          <div class="resource-title">${r.title}</div>
+          <div class="resource-org">${r.org}</div>
+          <div class="resource-meta">${r.meta}</div>
+        </div>
+      </div>
+      <div class="resource-tags">${r.tags.map(t=>`<span class="resource-tag">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function renderLeaderboard() {
+  document.getElementById('leaderboard').innerHTML = leaderboardData.map(l => `
+    <div class="leaderboard-item">
+      <div class="rank">${l.rank}</div>
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--gold-pale);border:1px solid var(--border-gold);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="leader-info">
+        <div class="leader-name">${l.name}</div>
+        <div class="leader-role">${l.role}</div>
+      </div>
+      <div class="leader-score">${l.score}</div>
+    </div>
+  `).join('');
+}
+
+function renderAdmin(tab, el) {
+  if (el) {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+  const container = document.getElementById('admin-content');
+  if (tab === 'users') {
+    container.innerHTML = `
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--gold); font-family:'Jost',sans-serif; margin-bottom:12px; padding:0 2px;">Awaiting Pastor Approval</div>
+      <div class="admin-card" style="border-color:var(--border-gold);">
+        <div class="admin-card-header"><div class="admin-card-title">Ruth Iqbal</div><span class="badge badge-pending">Awaiting Pastor</span></div>
+        <div class="admin-card-body">Church Member • Grace Church, Lahore • Pastor: Rev. James Daniel<br><span style="font-size:11px; color:var(--gold);">Request sent to Pastor — pending their response</span></div>
+        <div class="btn-group-sm"><button class="btn-sm success" onclick="showToast('Manual override — member approved!')">Override Approve</button><button class="btn-sm danger" onclick="showToast('Member declined')">Decline</button></div>
+      </div>
+      <div class="admin-card" style="border-color:var(--border-gold);">
+        <div class="admin-card-header"><div class="admin-card-title">Daniel Masih</div><span class="badge badge-pending">Awaiting Pastor</span></div>
+        <div class="admin-card-body">Church Member • St. Thomas Church, Islamabad • Pastor: Bishop Peter Emmanuel<br><span style="font-size:11px; color:var(--gold);">Request sent to Pastor — pending their response</span></div>
+        <div class="btn-group-sm"><button class="btn-sm success" onclick="showToast('Manual override — member approved!')">Override Approve</button><button class="btn-sm danger" onclick="showToast('Member declined')">Decline</button></div>
+      </div>
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--green); font-family:'Jost',sans-serif; margin:18px 0 12px; padding:0 2px;">Pastor / Leader Applications</div>
+      <div class="admin-card" style="border-color:var(--border-green);">
+        <div class="admin-card-header"><div class="admin-card-title">Rev. Joseph Masih</div><span class="badge badge-pending">Pending Review</span></div>
+        <div class="admin-card-body">Pastor • Full Gospel Church, Karachi • 150 members<br><span style="font-size:11px; color:var(--pearl-dim);">Ordination certificate uploaded</span></div>
+        <div class="btn-group-sm"><button class="btn-sm success" onclick="showToast('Pastor approved! They can now approve members.')">Approve Pastor</button><button class="btn-sm danger" onclick="showToast('Pastor application declined')">Decline</button></div>
+      </div>
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:#8aa4ff; font-family:'Jost',sans-serif; margin:18px 0 12px; padding:0 2px;">Organization Applications</div>
+      <div class="admin-card" style="border-color:rgba(100,130,200,0.28);">
+        <div class="admin-card-header"><div class="admin-card-title">Hope Foundation</div><span class="badge" style="color:#8aa4ff;border-color:rgba(100,130,200,0.28);">Org — Pending</span></div>
+        <div class="admin-card-body">Christian NGO • Lahore • Contact: Sarah Emmanuel, Director<br><span style="font-size:11px; color:var(--pearl-dim);">Registration certificate uploaded</span></div>
+        <div class="btn-group-sm"><button class="btn-sm info" onclick="showToast('Organization approved!')">Approve Org</button><button class="btn-sm danger" onclick="showToast('Organization declined')">Decline</button></div>
+      </div>
+      <div style="height:1px; background:var(--border); margin:18px 0;"></div>
+      <div style="font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--pearl-dim); font-family:'Jost',sans-serif; margin-bottom:12px; padding:0 2px;">Verified Members</div>
+      <div class="admin-card">
+        <div class="admin-card-header"><div class="admin-card-title">Samuel Daniel</div><span class="badge badge-verified">Verified Member</span></div>
+        <div class="admin-card-body">Youth Leader • Lahore • Approved by Pastor David Samuel • Trust Score: 876</div>
+        <div class="btn-group-sm"><button class="btn-sm success" onclick="showToast('Profile viewed')">View</button><button class="btn-sm" onclick="showToast('Message sent')">Message</button><button class="btn-sm danger" onclick="showToast('Flag submitted')">Flag</button></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-header"><div class="admin-card-title">Maria Masih</div><span class="badge badge-verified">Verified Member</span></div>
+        <div class="admin-card-body">Volunteer • Karachi • Approved by Rev. Joseph Masih • Trust Score: 820</div>
+        <div class="btn-group-sm"><button class="btn-sm success" onclick="showToast('Profile viewed')">View</button><button class="btn-sm danger" onclick="showToast('Flag submitted')">Flag</button></div>
+      </div>`;
+  } else if (tab === 'broadcast') {
+    container.innerHTML = `<button class="btn-primary" onclick="openModal('broadcast-modal')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> New Broadcast</button>`;
+  } else if (tab === 'settings') {
+    container.innerHTML = `
+      <div class="admin-card">
+        <div class="admin-card-header"><div class="admin-card-title">Emergency Shutdown</div><span class="badge badge-danger">Critical</span></div>
+        <div class="admin-card-body">Temporarily disable all community posts and new registrations.</div>
+        <div class="btn-group-sm"><button class="btn-sm danger" onclick="showToast('Emergency shutdown activated.')">Activate</button><button class="btn-sm">Data Backup</button></div>
+      </div>
+      <div class="admin-card">
+        <div class="admin-card-header"><div class="admin-card-title">Export User Data</div><span class="badge">Admin Only</span></div>
+        <div class="admin-card-body">Download encrypted backup of all community data</div>
+        <div class="btn-group-sm"><button class="btn-sm info" onclick="showToast('Export started...')">Export Now</button></div>
+      </div>`;
+  } else {
+    container.innerHTML = `<div style="text-align:center;color:var(--pearl-dim);padding:40px 20px;font-family:'Jost',sans-serif;font-size:14px;">No items to show</div>`;
+  }
+}
+
+// ==================== Navigation ====================
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(page + '-page').classList.add('active');
+
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const navItem = document.querySelector(`.nav-item[data-page="${page}"]`);
+  if (navItem) navItem.classList.add('active');
+
+  updateNavIcons();
+
+  const chatBar = document.getElementById('chat-input-bar');
+  const fab = document.getElementById('fab-btn');
+
+  if (page === 'chat-view') {
+    chatBar.style.display = 'flex';
+    fab.style.display = 'none';
+  } else {
+    chatBar.style.display = 'none';
+    fab.style.display = page === 'events' || page === 'community' ? 'flex' : 'none';
+  }
+
+  if (page === 'events') renderEvents(currentFilter);
+  if (page === 'community') renderCommunityWall(currentWall);
+  if (page === 'messages') renderChatList();
+  if (page === 'resources') renderResourceList(currentResource);
+  if (page === 'trust') renderLeaderboard();
+  if (page === 'admin') renderAdmin('users');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function showEventDetail(id) {
+  const event = events.find(e => e.id === id);
+  if (!event) return;
+  const date = new Date(event.datetime);
+  document.getElementById('event-detail-title').textContent = event.name;
+  document.getElementById('event-detail-type').textContent = event.type;
+  document.getElementById('event-detail-type').className = 'event-type' + (event.type==='Training'?' training':event.type==='Job Fair'?' job':event.type==='Prayer'?' prayer':'');
+  document.getElementById('event-detail-date').textContent = date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  document.getElementById('event-detail-time').textContent = date.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('event-detail-location').textContent = event.location;
+  document.getElementById('event-detail-organizer').textContent = event.organizer;
+  document.getElementById('event-detail-attendees').textContent = `${event.attendees} attending`;
+  document.getElementById('event-detail-description').textContent = event.description;
+  navigateTo('event-detail');
+}
+
+function openChat(id) {
+  currentChatId = id;
+  const chat = chats.find(c => c.id === id);
+  document.getElementById('chat-name').textContent = chat.name;
+  document.getElementById('chat-avatar').innerHTML = `<span style="font-family:'Bodoni Moda',serif;font-size:14px;font-weight:600;color:var(--gold);">${chat.avatar}</span>`;
+  const msgs = chatMessages[id] || [{text:'Start of your private conversation. All messages are encrypted.', sent:false, time:'Now'}];
+  document.getElementById('chat-messages').innerHTML = msgs.map(m => `
+    <div style="display:flex; flex-direction:column; align-items:${m.sent?'flex-end':'flex-start'};">
+      <div class="msg-bubble ${m.sent?'sent':'received'}">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>
+  `).join('');
+  navigateTo('chat-view');
+  setTimeout(() => window.scrollTo(0, document.body.scrollHeight), 100);
+}
+
+function sendMessage() {
+  const input = document.getElementById('msg-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const container = document.getElementById('chat-messages');
+  const now = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  const msgEl = document.createElement('div');
+  msgEl.style.cssText = 'display:flex; flex-direction:column; align-items:flex-end;';
+  msgEl.innerHTML = `<div class="msg-bubble sent">${text}</div><div class="msg-time">${now}</div>`;
+  container.appendChild(msgEl);
+  input.value = '';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function switchWall(type, el) {
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentWall = type;
+  renderCommunityWall(type);
+}
+
+function switchResource(type, el) {
+  document.querySelectorAll('.section-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentResource = type;
+  renderResourceList(type);
+}
+
+// ==================== Modals ====================
+function openModal(id) { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+document.querySelectorAll('.modal').forEach(modal => {
+  modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('active'); });
+});
+
+// ==================== Toast ====================
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2800);
+}
+
+// ==================== Forms ====================
+document.getElementById('event-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const newEvent = {
+    id: events.length + 1,
+    name: document.getElementById('event-name').value,
+    type: document.getElementById('event-type').value,
+    datetime: document.getElementById('event-datetime').value,
+    location: document.getElementById('event-location').value,
+    description: document.getElementById('event-description').value,
+    organizer: 'Samuel Daniel (You)',
+    attendees: 1
+  };
+  events.unshift(newEvent);
+  closeModal('event-modal');
+  document.getElementById('event-form').reset();
+  renderEvents(currentFilter);
+  renderHomeEvents();
+  showToast('Event submitted for admin approval!');
+});
+
+document.getElementById('post-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const type = document.getElementById('post-type').value;
+  const isAnon = document.getElementById('post-anonymous').value === 'anon';
+  const newPost = {
+    id: communityPosts.length + 1,
+    type: type,
+    text: document.getElementById('post-text').value,
+    author: 'Samuel Daniel',
+    anon: isAnon,
+    verified: true,
+    timestamp: 'Just now',
+    ameen: 0
+  };
+  communityPosts.unshift(newPost);
+  closeModal('post-modal');
+  document.getElementById('post-form').reset();
+  renderCommunityWall(currentWall);
+  showToast('Post submitted for review!');
+});
+
+// ==================== Filter Chips ====================
+document.querySelectorAll('.filter-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    currentFilter = chip.dataset.filter;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    renderEvents(currentFilter);
+  });
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id === 'search-input') renderEvents(currentFilter, e.target.value);
+});
+
+// ==================== Nav ====================
+document.querySelectorAll('.nav-item').forEach(item => {
+  item.addEventListener('click', () => navigateTo(item.dataset.page));
+});
+
+document.getElementById('fab-btn').addEventListener('click', () => {
+  const activePage = document.querySelector('.page.active').id;
+  if (activePage === 'events-page') openModal('event-modal');
+  else if (activePage === 'community-page') openModal('post-modal');
+});
+
+// ==================== Ticker ====================
+const verses = [
+  {text:'"For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you."', ref:'Jeremiah 29:11'},
+  {text:'"I can do all things through Christ who strengthens me."', ref:'Philippians 4:13'},
+  {text:'"Be strong and courageous. Do not be afraid; do not be discouraged, for the Lord your God will be with you."', ref:'Joshua 1:9'},
+  {text:'"Do not be anxious about anything, but in every situation, present your requests to God."', ref:'Philippians 4:6'},
+  {text:'"The Lord is my shepherd; I shall not want."', ref:'Psalm 23:1'},
+  {text:'"Come to me, all you who are weary and burdened, and I will give you rest."', ref:'Matthew 11:28'}
+];
+
+let verseIndex = 0;
+function updateTicker() {
+  verseIndex = (verseIndex + 1) % verses.length;
+  const v = verses[verseIndex];
+  const textEl = document.getElementById('ticker-text');
+  const authorEl = document.getElementById('ticker-author');
+  textEl.style.opacity = '0';
+  textEl.style.transform = 'translateY(6px)';
+  setTimeout(() => {
+    textEl.textContent = v.text;
+    authorEl.textContent = '— ' + v.ref;
+    textEl.style.opacity = '1';
+    textEl.style.transform = 'translateY(0)';
+    textEl.style.transition = 'all 0.5s ease';
+  }, 300);
+}
+
+setInterval(updateTicker, 8000);
+
+// ==================== Role Selection ====================
+function selectRole(role) {
+  if (role === 'member') showScreen('member-step1');
+  else if (role === 'pastor') showScreen('pastor-step1');
+  else if (role === 'org') showScreen('org-step1');
+}
+
+// ==================== Init ====================
+function initApp() {
+  renderHomeEvents();
+  renderHomePrayers();
+  renderEvents(currentFilter);
+  renderAdmin('users');
+
+  // Admin tab in nav
+  const nav = document.getElementById('bottom-nav');
+  const adminTab = document.createElement('div');
+  adminTab.className = 'nav-item';
+  adminTab.dataset.page = 'admin';
+  adminTab.innerHTML = `
+    <div class="nav-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pearl-dim)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        <path d="M4.93 4.93a10 10 0 0 0 0 14.14"/>
+      </svg>
+    </div>
+    <div class="nav-label">Admin</div>`;
+  adminTab.addEventListener('click', () => navigateTo('admin'));
+  nav.appendChild(adminTab);
+
+  updateNavIcons();
+}
+</script>
+</body>
+</html>
